@@ -1,31 +1,13 @@
-# Core backend
-import fastapi
-import uvicorn
-import sqlalchemy
-import psycopg2
+from fastapi import FastAPI
+from database import engine
 
-# Environment & config
-import dotenv
+app = FastAPI()
 
-# Database tools
-import alembic
-
-# HTTP client
-import httpx
-
-# AI / RAG
-import qdrant_client
-import sentence_transformers
-import llama_index
-
-# Data handling
-import pandas
-
-# Tokenization
-import tiktoken
-
-# Auth (optional)
-import jose
-import passlib
-
-print("✅ All imports successful!")
+@app.get("/")
+def root():
+    try:
+        connection = engine.connect()
+        connection.close()
+        return {"message": "DB Connected Successfully ✅"}
+    except Exception as e:
+        return {"error": str(e)}
