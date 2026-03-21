@@ -10,6 +10,7 @@ class ConditionCreate(BaseModel):
 class ConditionResponse(BaseModel):
     id: int
     name: str
+    patient_id: int
     diagnosed_at: datetime | None = None
     notes: str | None = None
 

@@ -20,7 +20,9 @@ def add_medication(patient_id: int, medication: MedicationCreate, db: Session = 
     db_medication = Medication(
         name=medication.name,
         dosage=medication.dosage,
+        frequency=medication.frequency,
         start_date=medication.start_date,
+        end_date=medication.end_date,
         notes=medication.notes,
         patient_id=patient_id
     )

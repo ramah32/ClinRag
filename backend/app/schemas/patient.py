@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel
 from app.schemas.condition import ConditionResponse
 from app.schemas.medication import MedicationResponse
@@ -14,6 +15,7 @@ class PatientResponse(BaseModel):
     last_name: str
     age: int
     gender: str
+    created_at: datetime
     conditions: list[ConditionResponse] = []
     medications: list[MedicationResponse] = []
 
