@@ -1,0 +1,22 @@
+from pydantic import BaseModel
+from app.schemas.condition import ConditionResponse
+from app.schemas.medication import MedicationResponse
+
+class PatientCreate(BaseModel):
+    first_name: str
+    last_name: str
+    age: int
+    gender: str
+
+class PatientResponse(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    age: int
+    gender: str
+    conditions: list[ConditionResponse] = []
+    medications: list[MedicationResponse] = []
+
+    class Config:
+        from_attributes = True
+
