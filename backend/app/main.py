@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import patient as patient_api, condition as condition_api, medication as medication_api, decision as decision_api
+from app.api import patient as patient_api, condition as condition_api, medication as medication_api, ai as ai_api
 from app.db.database import engine, Base
 from app.models import patient as patient_model, condition, medication
 
@@ -14,7 +14,7 @@ Base.metadata.create_all(bind=engine)
 app.include_router(patient_api.router, prefix="/api/v1")
 app.include_router(condition_api.router, prefix="/api/v1")
 app.include_router(medication_api.router, prefix="/api/v1")
-app.include_router(decision_api.router, prefix="/api/v1")
+app.include_router(ai_api.router, prefix="/api/v1")
 
 # CORS
 app.add_middleware(

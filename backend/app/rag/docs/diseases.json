@@ -1,0 +1,142 @@
+[
+  {
+    "type": "disease",
+    "name": "Influenza",
+    "symptoms": ["fever", "cough", "fatigue", "sore throat"],
+    "treatment": ["paracetamol", "ibuprofen"],
+    "notes": "Viral infection. Antibiotics are not effective."
+  },
+  {
+    "type": "disease",
+    "name": "Common Cold",
+    "symptoms": ["runny nose", "cough", "sneezing"],
+    "treatment": ["paracetamol"],
+    "notes": "Self-limiting viral illness."
+  },
+  {
+    "type": "disease",
+    "name": "Hypertension",
+    "symptoms": ["headache", "dizziness"],
+    "treatment": ["lisinopril", "amlodipine"],
+    "notes": "Chronic high blood pressure."
+  },
+  {
+    "type": "disease",
+    "name": "Type 2 Diabetes",
+    "symptoms": ["fatigue", "frequent urination", "increased thirst"],
+    "treatment": ["metformin", "insulin"],
+    "notes": "Chronic metabolic disorder."
+  },
+  {
+    "type": "disease",
+    "name": "Asthma",
+    "symptoms": ["shortness of breath", "wheezing"],
+    "treatment": ["salbutamol"],
+    "notes": "Chronic inflammatory airway disease."
+  },
+  {
+    "type": "disease",
+    "name": "Bacterial Infection",
+    "symptoms": ["fever", "localized pain"],
+    "treatment": ["amoxicillin"],
+    "notes": "Requires antibiotics."
+  },
+  {
+    "type": "disease",
+    "name": "Gastritis",
+    "symptoms": ["stomach pain", "nausea"],
+    "treatment": ["omeprazole"],
+    "notes": "Inflammation of stomach lining."
+  },
+  {
+    "type": "disease",
+    "name": "Migraine",
+    "symptoms": ["headache", "nausea", "light sensitivity"],
+    "treatment": ["ibuprofen"],
+    "notes": "Neurological condition."
+  },
+  {
+    "type": "disease",
+    "name": "Anxiety",
+    "symptoms": ["restlessness", "rapid heart rate"],
+    "treatment": ["diazepam"],
+    "notes": "Mental health disorder."
+  },
+  {
+    "type": "disease",
+    "name": "Depression",
+    "symptoms": ["low mood", "fatigue"],
+    "treatment": ["sertraline"],
+    "notes": "Mood disorder."
+  },
+  {
+    "type": "disease",
+    "name": "Heart Failure",
+    "symptoms": ["shortness of breath", "swelling"],
+    "treatment": ["furosemide"],
+    "notes": "Reduced heart function."
+  },
+  {
+    "type": "disease",
+    "name": "Allergic Reaction",
+    "symptoms": ["rash", "itching"],
+    "treatment": ["loratadine"],
+    "notes": "Immune response."
+  },
+  {
+    "type": "disease",
+    "name": "COVID-19",
+    "symptoms": ["fever", "cough", "loss of smell"],
+    "treatment": ["paracetamol"],
+    "notes": "Viral respiratory infection."
+  },
+  {
+    "type": "disease",
+    "name": "Pneumonia",
+    "symptoms": ["fever", "cough", "chest pain"],
+    "treatment": ["amoxicillin"],
+    "notes": "Lung infection."
+  },
+  {
+    "type": "disease",
+    "name": "Kidney Disease",
+    "symptoms": ["fatigue", "swelling"],
+    "treatment": ["furosemide"],
+    "notes": "Reduced kidney function."
+  },
+  {
+    "type": "disease",
+    "name": "Liver Disease",
+    "symptoms": ["fatigue", "jaundice"],
+    "treatment": [],
+    "notes": "Avoid hepatotoxic drugs."
+  },
+  {
+    "type": "disease",
+    "name": "Peptic Ulcer",
+    "symptoms": ["burning stomach pain"],
+    "treatment": ["omeprazole"],
+    "notes": "Avoid NSAIDs."
+  },
+  {
+    "type": "disease",
+    "name": "Arthritis",
+    "symptoms": ["joint pain", "stiffness"],
+    "treatment": ["ibuprofen"],
+    "notes": "Inflammatory joint disease."
+  },
+  {
+    "type": "disease",
+    "name": "Epilepsy",
+    "symptoms": ["seizures"],
+    "treatment": ["diazepam"],
+    "notes": "Neurological disorder."
+  },
+  {
+    "type": "disease",
+    "name": "Thyroid Disorder",
+    "symptoms": ["fatigue", "weight changes"],
+    "treatment": [],
+    "notes": "Hormonal imbalance."
+  }
+]

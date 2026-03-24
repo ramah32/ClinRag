@@ -1,0 +1,262 @@
+[
+  {
+    "type": "medication",
+    "name": "Paracetamol",
+    "indications": ["fever", "pain"],
+    "dosage": {
+      "adult": "500-1000mg every 4-6 hours, max 4000mg/day",
+      "child": "10-15 mg/kg every 4-6 hours, max 60 mg/kg/day",
+      "elderly": "Use lower end of adult dosing; monitor liver function"
+    },
+    "contraindications": ["severe liver disease"],
+    "interactions": ["alcohol"],
+    "notes": "Weight-based dosing required in children."
+  },
+  {
+    "type": "medication",
+    "name": "Ibuprofen",
+    "indications": ["pain", "inflammation"],
+    "dosage": {
+      "adult": "200-400mg every 6-8 hours, max 1200-2400mg/day",
+      "child": "5-10 mg/kg every 6-8 hours",
+      "elderly": "Start low; increased GI and renal risk"
+    },
+    "contraindications": ["peptic ulcer", "kidney disease"],
+    "interactions": ["anticoagulants"],
+    "notes": "Avoid in infants under 6 months."
+  },
+  {
+    "type": "medication",
+    "name": "Amoxicillin",
+    "indications": ["bacterial infection"],
+    "dosage": {
+      "adult": "500mg every 8 hours",
+      "child": "20-40 mg/kg/day in divided doses",
+      "elderly": "Adjust if renal impairment present"
+    },
+    "contraindications": ["penicillin allergy"],
+    "interactions": [],
+    "notes": "Dose depends on infection severity."
+  },
+  {
+    "type": "medication",
+    "name": "Metformin",
+    "indications": ["type 2 diabetes"],
+    "dosage": {
+      "adult": "500mg twice daily, titrate up",
+      "elderly": "Start low; avoid if renal impairment",
+      "child": "Not typically first-line under 10 years"
+    },
+    "contraindications": ["severe kidney disease"],
+    "interactions": ["contrast dye"],
+    "notes": "Monitor kidney function."
+  },
+  {
+    "type": "medication",
+    "name": "Insulin",
+    "indications": ["diabetes"],
+    "dosage": {
+      "adult": "Individualized based on glucose levels",
+      "child": "Weight-based dosing required",
+      "elderly": "Lower initial doses to avoid hypoglycemia"
+    },
+    "contraindications": [],
+    "interactions": [],
+    "notes": "High risk of hypoglycemia if overdosed."
+  },
+  {
+    "type": "medication",
+    "name": "Lisinopril",
+    "indications": ["hypertension"],
+    "dosage": {
+      "adult": "10-40mg daily",
+      "elderly": "Start with lower dose",
+      "child": "0.07 mg/kg once daily"
+    },
+    "contraindications": ["pregnancy"],
+    "interactions": ["potassium supplements"],
+    "notes": "Monitor kidney function and potassium."
+  },
+  {
+    "type": "medication",
+    "name": "Amlodipine",
+    "indications": ["hypertension"],
+    "dosage": {
+      "adult": "5-10mg daily",
+      "elderly": "Start at 5mg",
+      "child": "2.5-5mg daily"
+    },
+    "contraindications": [],
+    "interactions": [],
+    "notes": "Well tolerated."
+  },
+  {
+    "type": "medication",
+    "name": "Salbutamol",
+    "indications": ["asthma"],
+    "dosage": {
+      "adult": "2 puffs as needed",
+      "child": "1-2 puffs as needed",
+      "elderly": "Same as adult"
+    },
+    "contraindications": [],
+    "interactions": [],
+    "notes": "Short-acting bronchodilator."
+  },
+  {
+    "type": "medication",
+    "name": "Omeprazole",
+    "indications": ["gastritis", "ulcer"],
+    "dosage": {
+      "adult": "20mg daily",
+      "child": "0.7-1 mg/kg/day",
+      "elderly": "Standard dosing"
+    },
+    "contraindications": [],
+    "interactions": ["clopidogrel"],
+    "notes": "Reduces stomach acid."
+  },
+  {
+    "type": "medication",
+    "name": "Diazepam",
+    "indications": ["anxiety", "seizures"],
+    "dosage": {
+      "adult": "2-10mg",
+      "elderly": "Lower doses due to sedation risk",
+      "child": "0.1-0.3 mg/kg"
+    },
+    "contraindications": ["respiratory depression"],
+    "interactions": ["alcohol"],
+    "notes": "High sedation risk in elderly."
+  },
+  {
+    "type": "medication",
+    "name": "Sertraline",
+    "indications": ["depression"],
+    "dosage": {
+      "adult": "50mg daily",
+      "elderly": "Start at 25mg",
+      "child": "25-50mg daily"
+    },
+    "contraindications": [],
+    "interactions": ["MAO inhibitors"],
+    "notes": "SSRI antidepressant."
+  },
+  {
+    "type": "medication",
+    "name": "Furosemide",
+    "indications": ["heart failure", "edema"],
+    "dosage": {
+      "adult": "20-80mg",
+      "elderly": "Start low",
+      "child": "1 mg/kg"
+    },
+    "contraindications": [],
+    "interactions": [],
+    "notes": "Loop diuretic."
+  },
+  {
+    "type": "medication",
+    "name": "Loratadine",
+    "indications": ["allergy"],
+    "dosage": {
+      "adult": "10mg daily",
+      "child": "5-10mg daily",
+      "elderly": "Standard dosing"
+    },
+    "contraindications": [],
+    "interactions": [],
+    "notes": "Non-sedating antihistamine."
+  },
+  {
+    "type": "medication",
+    "name": "Azithromycin",
+    "indications": ["bacterial infection"],
+    "dosage": {
+      "adult": "500mg day 1, then 250mg daily",
+      "child": "10 mg/kg day 1, then 5 mg/kg",
+      "elderly": "Standard dosing"
+    },
+    "contraindications": [],
+    "interactions": ["QT-prolonging drugs"],
+    "notes": "Macrolide antibiotic."
+  },
+  {
+    "type": "medication",
+    "name": "Ciprofloxacin",
+    "indications": ["bacterial infection"],
+    "dosage": {
+      "adult": "250-750mg twice daily",
+      "elderly": "Adjust for renal function",
+      "child": "Use with caution"
+    },
+    "contraindications": ["pregnancy"],
+    "interactions": ["antacids"],
+    "notes": "Fluoroquinolone antibiotic."
+  },
+  {
+    "type": "medication",
+    "name": "Warfarin",
+    "indications": ["anticoagulation"],
+    "dosage": {
+      "adult": "Individualized based on INR",
+      "elderly": "Lower initial dose",
+      "child": "Specialist dosing required"
+    },
+    "contraindications": ["pregnancy"],
+    "interactions": ["many drugs", "vitamin K"],
+    "notes": "Requires monitoring."
+  },
+  {
+    "type": "medication",
+    "name": "Aspirin",
+    "indications": ["pain", "cardiovascular prevention"],
+    "dosage": {
+      "adult": "75-325mg daily",
+      "elderly": "Use cautiously",
+      "child": "Avoid due to Reye’s syndrome"
+    },
+    "contraindications": ["peptic ulcer"],
+    "interactions": ["anticoagulants"],
+    "notes": "Avoid in children."
+  },
+  {
+    "type": "medication",
+    "name": "Prednisolone",
+    "indications": ["inflammation", "autoimmune disease"],
+    "dosage": {
+      "adult": "5-60mg daily",
+      "child": "Weight-based dosing",
+      "elderly": "Use lowest effective dose"
+    },
+    "contraindications": [],
+    "interactions": [],
+    "notes": "Steroid medication."
+  },
+  {
+    "type": "medication",
+    "name": "Atorvastatin",
+    "indications": ["high cholesterol"],
+    "dosage": {
+      "adult": "10-80mg daily",
+      "elderly": "Start lower",
+      "child": "10mg daily (select cases)"
+    },
+    "contraindications": ["pregnancy", "liver disease"],
+    "interactions": ["grapefruit juice"],
+    "notes": "Monitor liver enzymes."
+  },
+  {
+    "type": "medication",
+    "name": "Clopidogrel",
+    "indications": ["antiplatelet therapy"],
+    "dosage": {
+      "adult": "75mg daily",
+      "elderly": "Standard dosing",
+      "child": "Specialist use"
+    },
+    "contraindications": [],
+    "interactions": ["omeprazole"],
+    "notes": "Prevents blood clots."
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "type": "rule",
+    "category": "dosage",
+    "text": "Paracetamol adult dosage should not exceed 4000mg per day."
+  },
+  {
+    "type": "rule",
+    "category": "dosage",
+    "text": "Paracetamol pediatric dose is 10-15 mg/kg per dose and should not exceed 60 mg/kg/day."
+  },
+  {
+    "type": "rule",
+    "category": "age",
+    "text": "Children require weight-based dosing instead of fixed adult doses."
+  },
+  {
+    "type": "rule",
+    "category": "age",
+    "text": "Elderly patients require lower starting doses due to reduced metabolism and increased sensitivity."
+  },
+  {
+    "type": "rule",
+    "category": "age",
+    "text": "Ibuprofen should not be used in infants under 6 months."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Paracetamol is contraindicated in severe liver disease."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Metformin is contraindicated in severe kidney disease."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Lisinopril should not be used during pregnancy."
+  },
+  {
+    "type": "rule",
+    "category": "gender",
+    "text": "ACE inhibitors like lisinopril are contraindicated in pregnant women."
+  },
+  {
+    "type": "rule",
+    "category": "interaction",
+    "text": "Combining paracetamol with alcohol increases risk of liver toxicity."
+  },
+  {
+    "type": "rule",
+    "category": "interaction",
+    "text": "Diazepam combined with alcohol increases risk of respiratory depression."
+  },
+  {
+    "type": "rule",
+    "category": "treatment",
+    "text": "Antibiotics should not be used for viral infections."
+  },
+  {
+    "type": "rule",
+    "category": "treatment",
+    "text": "Fever due to viral infection should be treated symptomatically."
+  },
+  {
+    "type": "rule",
+    "category": "safety",
+    "text": "Elderly patients are at higher risk of adverse drug reactions and require careful dosing."
+  },
+  {
+    "type": "rule",
+    "category": "safety",
+    "text": "Children are more sensitive to dosing errors and require precise weight-based calculations."
+  },
+  {
+    "type": "rule",
+    "category": "dosage",
+    "text": "Overdosing on insulin can cause severe hypoglycemia."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "NSAIDs like ibuprofen should be avoided in patients with peptic ulcer disease."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Patients with liver disease should avoid hepatotoxic medications."
+  },
+  {
+    "type": "rule",
+    "category": "clinical_logic",
+    "text": "Treatment must match diagnosis; bacterial infections require antibiotics while viral infections do not."
+  }
+]

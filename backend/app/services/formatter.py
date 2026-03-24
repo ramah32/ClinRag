@@ -1,88 +1,92 @@
-def format_clinical_case(patient, symptoms, diagnosis, proposed_medications):
+def format_clinical_case(patient, symptoms, diagnosis, proposed_medications, context):
     """
-    Transforms patient data + doctor input into LLM-ready prompt text.
+    Refactored with Safety Override Logic:
+    Ensures safety risks (interactions/history) take precedence over treatment indications.
     """
-
-    # Symptoms (doctor input)
-    symptoms_text = (
-        "\n".join(f"- {s}" for s in symptoms)
-        if symptoms else "- None provided"
-    )
-
-    # Medical History (Conditions)
+    
+    # 1. Data Processing
+    has_symptoms = bool(symptoms and any(symptoms))
+    has_diagnosis = bool(diagnosis)
+    
+    # Pre-formatting strings
+    symptoms_text = "\n".join(f"- {s}" for s in symptoms if s) if has_symptoms else "- None provided"
+    
     conditions_text = (
         "\n".join(
             f"- {c.name}" +
             (f" (diagnosed: {c.diagnosed_at.date()})" if c.diagnosed_at else "") +
             (f" | Notes: {c.notes}" if c.notes else "")
             for c in patient.conditions
-        )
-        if patient.conditions else "- None"
+        ) if patient.conditions else "- None"
     )
 
-    # Current Medications
     current_meds_text = (
-        "\n".join(
-            f"- {m.name}" +
-            (f" | Dosage: {m.dosage}" if m.dosage else "") +
-            (f" | Frequency: {m.frequency}" if m.frequency else "") +
-            (f" | Notes: {m.notes}" if m.notes else "")
-            for m in patient.medications
-        )
+        "\n".join(f"- {m.name} | Dosage: {m.dosage} | Freq: {m.frequency}" for m in patient.medications)
         if patient.medications else "- None"
     )
 
-    # Proposed medications (doctor input)
     proposed_meds_text = (
         "\n".join(f"- {m}" for m in proposed_medications)
         if proposed_medications else "- None"
     )
 
-    diagnosis_text = diagnosis if diagnosis else "Not provided"
+    # 2. Dynamic Task Construction
+    tasks = []
+    response_format = []
+    
+    if has_symptoms and has_diagnosis:
+        tasks.append("1. Assessment of Diagnosis: Use symptoms to verify the doctor's diagnosis.")
+        response_format.append("1. Assessment of Diagnosis\n- [Point]\n  Evidence: \"...\"")
+    
+    if has_symptoms:
+        tasks.append("2. Possible Alternative Diagnoses: Suggest only if symptoms explicitly match alternatives in Knowledge.")
+        response_format.append("2. Possible Alternative Diagnoses\n- [Point]\n  Evidence: \"...\"")
 
+    # Standard sections including the Safety Override instruction
+    tasks.extend([
+        "3. Treatment Evaluation: Assess if the drug matches the diagnosis in the Knowledge Base.",
+        "4. Risks / Contraindications: Identify drug-drug interactions or allergy risks.",
+        "5. Recommendations: Provide specific actions based on the above."
+    ])
+    
+    response_format.extend([
+        "3. Treatment Evaluation\n- [Point]\n  Evidence: \"...\"",
+        "4. Risks / Contraindications\n- [Point]\n  Evidence: \"...\"",
+        "5. Recommendations\n- [Point]\n  Evidence: \"...\"",
+        "6. Confidence Level (Low / Medium / High)"
+    ])
+
+    # 3. Final Prompt Assembly
     return f"""
-You are a clinical decision support AI.
+You are a STRICT clinical decision support AI. 
 
-Your task is to evaluate the doctor's assessment of a patient.
+### CRITICAL HIERARCHY:
+1. **SAFETY OVERRIDES INDICATION:** If a medication is indicated for a diagnosis but is flagged as UNSAFE (due to drug-drug interactions, allergies, or patient history), you MUST recommend AGAINST it. 
+2. **SAFETY FIRST:** A treatment that is "correct" for a disease but "unsafe" for the patient is an INCORRECT treatment.
 
-Instructions:
-- Assess whether the diagnosis is consistent with the symptoms
-- Suggest possible alternative diagnoses if relevant
-- Identify any risks or issues in the proposed treatment
-- Recommend improvements or next steps
-- Be critical and do not assume the doctor's diagnosis is correct
+### CONSTRAINTS:
+- Use ONLY the "Retrieved Medical Knowledge" provided below.
+- If a claim is not explicitly stated in the knowledge, omit it entirely.
+- Format every point with an 'Evidence: "..."' line containing a direct quote.
+- Do NOT include "No supporting evidence" strings.
 
-----------------------------
+### RETRIEVED MEDICAL KNOWLEDGE:
+{context}
 
-Patient Profile:
-- Age: {patient.age}
-- Gender: {patient.gender.upper()}
+---
+### PATIENT CASE:
+- Age/Gender: {patient.age} / {patient.gender.upper()}
+- Medical History: {conditions_text}
+- Current Meds: {current_meds_text}
+- Current Symptoms: {symptoms_text}
+- Preliminary Diagnosis: {diagnosis if diagnosis else "None"}
+- Proposed Treatment: {proposed_meds_text}
 
-Medical History:
-{conditions_text}
+---
+### YOUR TASKS:
+{chr(10).join(tasks)}
 
-Current Medications:
-{current_meds_text}
-
-----------------------------
-
-Current Visit:
-
-Symptoms:
-{symptoms_text}
-
-Doctor's Preliminary Diagnosis:
-- {diagnosis_text}
-
-Proposed Treatment:
-{proposed_meds_text}
-
-----------------------------
-
-Provide your response in this format:
-
-1. Assessment of Diagnosis
-2. Possible Alternative Diagnoses
-3. Treatment Evaluation
-4. Recommendations
+---
+### RESPONSE FORMAT (STRICT):
+{chr(10).join(response_format)}
 """
