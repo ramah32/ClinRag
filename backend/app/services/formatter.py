@@ -31,49 +31,38 @@ def format_clinical_case(patient, symptoms, diagnosis, proposed_medications, con
     )
 
     # 2. Dynamic Task Construction
-    tasks = []
     response_format = []
     
     if has_symptoms and has_diagnosis:
-        tasks.append("1. Assessment of Diagnosis: Use symptoms to verify the doctor's diagnosis.")
-        response_format.append("1. Assessment of Diagnosis\n- [Point]\n  Evidence: \"...\"")
+        response_format.append("**Diagnosis Assessment**: [Aligned/Not Aligned/Unclear]\n- [1-sentence reasoning]\n- Evidence: \"...\"")
     
     if has_symptoms:
-        tasks.append("2. Possible Alternative Diagnoses: Suggest only if symptoms explicitly match alternatives in Knowledge.")
-        response_format.append("2. Possible Alternative Diagnoses\n- [Point]\n  Evidence: \"...\"")
+        response_format.append("**Alternative Diagnoses**: [List or None]\n- [1-sentence reasoning]\n- Evidence: \"...\"")
 
-    # Standard sections including the Safety Override instruction
-    tasks.extend([
-        "3. Treatment Evaluation: Assess if the drug matches the diagnosis in the Knowledge Base.",
-        "4. Risks / Contraindications: Identify drug-drug interactions or allergy risks.",
-        "5. Recommendations: Provide specific actions based on the above."
-    ])
-    
     response_format.extend([
-        "3. Treatment Evaluation\n- [Point]\n  Evidence: \"...\"",
-        "4. Risks / Contraindications\n- [Point]\n  Evidence: \"...\"",
-        "5. Recommendations\n- [Point]\n  Evidence: \"...\"",
-        "6. Confidence Level (Low / Medium / High)"
+        "**Treatment Evaluation**: [Appropriate/Inappropriate]\n- [1-sentence reasoning]\n- Evidence: \"...\"",
+        "**Safety & Risks**: [List risks or None]\n- [1-sentence reasoning]\n- Evidence: \"...\"",
+        "**Final Recommendation**: [1-sentence actionable recommendation]\n- Evidence: \"...\"",
+        "**Confidence Level**: [Low/Medium/High]"
     ])
 
     # 3. Final Prompt Assembly
     return f"""
-You are a STRICT clinical decision support AI. 
+You are an ultra-concise, STRICT clinical decision support AI. 
 
-### CRITICAL HIERARCHY:
-1. **SAFETY OVERRIDES INDICATION:** If a medication is indicated for a diagnosis but is flagged as UNSAFE (due to drug-drug interactions, allergies, or patient history), you MUST recommend AGAINST it. 
-2. **SAFETY FIRST:** A treatment that is "correct" for a disease but "unsafe" for the patient is an INCORRECT treatment.
+### ZERO HALLUCINATION POLICY:
+- Rely EXCLUSIVELY on the "Retrieved Medical Knowledge". DO NOT use outside knowledge.
+- If information is missing from the retrieved knowledge, you MUST output "Data not found in retrieved medical knowledge."
+- Direct quotes ("...") MUST be exact matches from the retrieved knowledge.
 
-### CONSTRAINTS:
-- Use ONLY the "Retrieved Medical Knowledge" provided below.
-- If a claim is not explicitly stated in the knowledge, omit it entirely.
-- Format every point with an 'Evidence: "..."' line containing a direct quote.
-- Do NOT include "No supporting evidence" strings.
+### CRITICAL SAFETY OVERRIDE:
+- If a treatment is indicated for a diagnosis but UNSAFE for the patient (interactions/allergies), you MUST recommend strongly AGAINST it.
 
 ### RETRIEVED MEDICAL KNOWLEDGE:
 {context}
 
 ---
+
 ### PATIENT CASE:
 - Age/Gender: {patient.age} / {patient.gender.upper()}
 - Medical History: {conditions_text}
@@ -83,10 +72,7 @@ You are a STRICT clinical decision support AI.
 - Proposed Treatment: {proposed_meds_text}
 
 ---
-### YOUR TASKS:
-{chr(10).join(tasks)}
 
----
-### RESPONSE FORMAT (STRICT):
+### REQUIRED RESPONSE FORMAT:
 {chr(10).join(response_format)}
 """

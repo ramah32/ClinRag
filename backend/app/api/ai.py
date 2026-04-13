@@ -38,8 +38,4 @@ def analyze(request: AnalyzeRequest, db: Session = Depends(get_db)):
     )
     result = call_llm(prompt)
 
-    return {
-        "result": result,
-        "context": context,
-        "prompt": prompt
-    }
+    return {"result": result}

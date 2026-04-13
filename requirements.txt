@@ -21,3 +21,4 @@ flake8
 
 python-jose
 passlib[bcrypt]
+PyJWT
