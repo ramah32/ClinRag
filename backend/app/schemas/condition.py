@@ -13,6 +13,7 @@ class ConditionResponse(BaseModel):
     patient_id: int
     diagnosed_at: datetime | None = None
     notes: str | None = None
+    created_by_name: str | None = None
 
     class Config:
         from_attributes = True

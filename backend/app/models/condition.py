@@ -13,6 +13,8 @@ class Condition(Base):
     patient_id = Column(Integer, ForeignKey("patients.id"), nullable=False)
     diagnosed_at = Column(DateTime, nullable=True)
     notes = Column(String, nullable=True)
+    created_by_name = Column(String, nullable=True)
+
     # Relationship
     patient = relationship("Patient", back_populates="conditions")
 

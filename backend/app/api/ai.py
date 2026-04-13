@@ -38,4 +38,16 @@ def analyze(request: AnalyzeRequest, db: Session = Depends(get_db)):
     )
     result = call_llm(prompt)
 
+    # Save the report to DB
+    from app.models.ai_report import AIReport
+    new_report = AIReport(
+        patient_id=request.patient_id,
+        symptoms=", ".join(request.symptoms),
+        diagnosis=request.diagnosis,
+        proposed_medications=", ".join(request.proposed_medications),
+        report_text=result
+    )
+    db.add(new_report)
+    db.commit()
+
     return {"result": result}

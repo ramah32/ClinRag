@@ -19,6 +19,7 @@ class MedicationResponse(BaseModel):
     start_date: datetime | None = None
     end_date: datetime | None = None      
     notes: str | None = None
+    created_by_name: str | None = None
 
     class Config:
         from_attributes = True

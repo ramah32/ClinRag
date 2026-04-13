@@ -16,6 +16,7 @@ class Medication(Base):
     start_date = Column(DateTime, nullable=True)
     end_date = Column(DateTime, nullable=True)
     notes = Column(String, nullable=True)
+    created_by_name = Column(String, nullable=True)
 
     # Relationship
     patient = relationship("Patient", back_populates="medications")
