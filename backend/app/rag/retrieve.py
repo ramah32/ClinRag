@@ -1,10 +1,15 @@
-from qdrant_client import QdrantClient
+import os
+from qdrant_client import QdrantClient, models
 from sentence_transformers import SentenceTransformer
+from fastembed import SparseTextEmbedding
 
-COLLECTION_NAME = "medical_knowledge"
+COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "medical_knowledge")
+QDRANT_URL = os.getenv("QDRANT_URL", "localhost")
+QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
 
-client = QdrantClient("localhost", port=6333)
-model = SentenceTransformer("all-MiniLM-L6-v2")
+client = QdrantClient(QDRANT_URL, port=QDRANT_PORT)
+dense_model = SentenceTransformer("all-MiniLM-L6-v2")
+sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
 
 def build_queries(symptoms, diagnosis, medications):
@@ -33,26 +38,64 @@ def build_queries(symptoms, diagnosis, medications):
 
 def retrieve_chunks(symptoms, diagnosis, medications, top_k=15):
     queries = build_queries(symptoms, diagnosis, medications)
+    
+    if not queries:
+        return []
 
-    results = []
+    # Encode all dense and sparse vectors at once (batching model execution)
+    dense_vectors = dense_model.encode(queries)
+    sparse_vectors = list(sparse_model.embed(queries))
 
-    for q in queries:
-        vector = model.encode(q).tolist()
-
-        hits = client.query_points(
-            collection_name=COLLECTION_NAME,
-            query=vector,
-            limit=top_k
+    # Build Qdrant batch requests with Hybrid Search (RRF)
+    requests = []
+    for dense_vec, sparse_vec in zip(dense_vectors, sparse_vectors):
+        requests.append(
+            models.QueryRequest(
+                prefetch=[
+                    models.Prefetch(
+                        query=dense_vec.tolist(), 
+                        using="dense", 
+                        limit=top_k
+                    ),
+                    models.Prefetch(
+                        query=models.SparseVector(
+                            indices=sparse_vec.indices.tolist(),
+                            values=sparse_vec.values.tolist()
+                        ),
+                        using="sparse",
+                        limit=top_k
+                    )
+                ],
+                query=models.FusionQuery(fusion=models.Fusion.RRF),
+                limit=top_k,
+                with_payload=True
+            )
         )
 
-        results.extend([point.payload for point in hits.points])
+    # Execute all queries in one network call
+    batch_responses = client.query_batch_points(
+        collection_name=COLLECTION_NAME, 
+        requests=requests
+    )
 
-    # Deduplicate
+    results = []
+    for response in batch_responses:
+        for point in response.points:
+            # Emit payload combined with the score and ID
+            chunk = dict(point.payload)
+            chunk["_score"] = point.score
+            chunk["_id"] = point.id
+            results.append(chunk)
+
+    # Deduplicate by ID instead of text string
     seen = set()
     unique = []
     for r in results:
-        if r["text"] not in seen:
-            seen.add(r["text"])
+        if r["_id"] not in seen:
+            seen.add(r["_id"])
             unique.append(r)
+
+    # Sort the deduplicated results by score (highest first)
+    unique.sort(key=lambda x: x.get("_score", 0), reverse=True)
 
     return unique

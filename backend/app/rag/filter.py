@@ -10,8 +10,16 @@ def is_relevant(chunk, diagnosis, medications):
     """
     Determines whether a chunk is relevant to the case
     """
-    text = chunk["text"].lower()
+    if chunk.get("type") == "rule":
+        return True
+
+    text = chunk.get("text", "").lower()
     med_names = extract_med_names(medications)
+    
+    # Payload-based matching for medication
+    chunk_name = chunk.get("name", "").lower()
+    if chunk_name and any(name == chunk_name for name in med_names):
+        return True
 
     # Match diagnosis
     if diagnosis and diagnosis.lower() in text:
@@ -22,13 +30,12 @@ def is_relevant(chunk, diagnosis, medications):
         if med in text:
             return True
 
-    # Always allow rules
-    return chunk["type"] == "rule"
+    return False
 
 
 def filter_chunks(chunks, diagnosis, medications, max_items=8):
     """
-    Filters and prioritizes retrieved chunks
+    Filters and prioritizes retrieved chunks using pre-sorted vector scores and payload properties
     """
 
     # Step 1: relevance filtering
@@ -37,39 +44,15 @@ def filter_chunks(chunks, diagnosis, medications, max_items=8):
         if is_relevant(c, diagnosis, medications)
     ]
 
-    # Step 2: split by type
-    rules = [c for c in chunks if c["type"] == "rule"]  # ALWAYS include rules
-    meds = [c for c in relevant if c["type"] == "medication"]
-    diseases = [c for c in relevant if c["type"] == "disease"]
+    # Step 2: split by type using strict payload matching
+    rules = [c for c in chunks if c.get("type") == "rule"]  # ALWAYS include rules
+    meds = [c for c in relevant if c.get("type") == "medication"]
+    diseases = [c for c in relevant if c.get("type") == "disease"]
 
-    med_names = extract_med_names(medications)
-
-    # Step 3: strongly match medication-related chunks
-    relevant_meds = [
-        m for m in meds
-        if any(name in m["text"].lower() for name in med_names)
-    ]
-
-    # Step 4: PRIORITIZATION (VERY IMPORTANT)
-
-    # 🔥 Highest priority: drug interactions
-    interaction_meds = [
-        m for m in relevant_meds
-        if "interact" in m["text"].lower()
-    ]
-
-    # Next: dosage
-    dosage_meds = [
-        m for m in relevant_meds
-        if "dosage" in m["text"].lower()
-    ]
-
-    # Remaining medication info
-    other_meds = [
-        m for m in relevant_meds
-        if "dosage" not in m["text"].lower()
-        and "interact" not in m["text"].lower()
-    ]
+    # Step 3: prioritize medication-related chunks using explicit metadata
+    interaction_meds = [m for m in meds if m.get("category") == "interaction"]
+    dosage_meds = [m for m in meds if "group" in m]
+    other_meds = [m for m in meds if m.get("category") != "interaction" and "group" not in m]
 
     # Step 5: build final selection
     selected = []
