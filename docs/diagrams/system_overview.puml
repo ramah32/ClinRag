@@ -1,0 +1,35 @@
+@startuml system_overview
+scale max 1024 width
+skinparam monochrome true
+skinparam BoxPadding 10
+
+title ClinRAG System Overview Architecture
+
+actor "Hospital Staff (Doctor/Nurse)" as User
+
+node "Frontend (Client Context)" {
+    component "React Web Application (Vite + Webpack)" as ReactApp
+    component "Tailwind CSS UI" as Tailwind
+    ReactApp -down-> Tailwind : Renders
+}
+
+node "Backend (Server Context)" {
+    component "FastAPI Web Server" as FastAPI
+    component "RAG AI Engine / LLM Logic" as RAG
+    component "SQLAlchemy Service Layer" as ORM
+}
+
+database "PostgreSQL Relational DB" as Postgres
+database "Qdrant Vector Database" as Qdrant
+
+User <--> ReactApp : "HTTP/HTTPS (Browser)"
+ReactApp <--> FastAPI : "REST API \n(JSON, JWT Auth)"
+
+FastAPI <--> ORM : "CRUD Operations"
+ORM <--> Postgres : "SQL / SQLAlchemy"
+FastAPI <--> RAG : "/api/v1/ai endpoints"
+
+RAG <--> Qdrant : "Vector/Sparse Hybrid Search"
+RAG .down.> "External APIs (Optional)" : "LLM generation inferences"
+
+@enduml

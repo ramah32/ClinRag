@@ -1,0 +1,48 @@
+@startuml frontend_architecture
+skinparam monochrome true
+skinparam BoxPadding 10
+
+title ClinRAG Frontend Architecture (React / Vite)
+
+package "src/" {
+  folder "components/" as comps {
+    node "ui/" as ui_comps
+    note right of ui_comps : Reusable Tailwind \nTokens (Buttons, Cards)
+    node "RBAC Wrappers" as rbac_comps
+  }
+  
+  folder "pages/" as pages {
+    node "Dashboard"
+    node "PatientProfile"
+    node "Login"
+  }
+  
+  folder "services/" as services {
+    node "api.js" as api
+    node "auth.js" as auth
+  }
+  
+  folder "context/" as contexts {
+    node "AuthContext" as authCtx
+  }
+  
+  folder "utils/" as utils {
+    node "cn.js (clsx/tailwind merge)" as cn
+  }
+  
+  node "App.jsx (Router)" as router
+}
+
+router --> pages : Routes
+
+pages --> comps : Composes HTML structures
+comps --> ui_comps : Uses atomic elements
+ui_comps --> cn : Dynamic styling
+
+pages --> authCtx : Consumes user state
+authCtx --> auth : Login/Logout Logic
+
+pages --> api : Fetches clinical data
+api --> "Backend API (FastAPI)" : Axios/Fetch HTTP Calls
+
+@enduml

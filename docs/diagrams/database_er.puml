@@ -1,0 +1,68 @@
+@startuml database_er
+skinparam monochrome true
+skinparam BoxPadding 10
+
+title ClinRAG Postgres Database ER Diagram
+
+entity "User (Identity/RBAC)" as user {
+  * id : Integer <<PK>>
+  --
+  username : String <<UNIQUE>>
+  password_hash : String
+  role : String <<Enum>> (Admin, Doctor, Nurse)
+  first_name : String
+  last_name : String
+}
+
+entity "Patient" as patient {
+  * id : Integer <<PK>>
+  --
+  first_name : String
+  last_name : String
+  date_of_birth : Date
+  gender : String
+  contact_number : String
+}
+
+entity "Condition" as condition {
+  * id : Integer <<PK>>
+  --
+  patient_id : Integer <<FK>>
+  diagnoser_id : Integer <<FK>>
+  condition_name : String
+  diagnosed_date : Date
+  status : String
+}
+
+entity "Medication" as medication {
+  * id : Integer <<PK>>
+  --
+  patient_id : Integer <<FK>>
+  prescriber_id : Integer <<FK>>
+  name : String
+  dosage : String
+  frequency : String
+  start_date : Date
+  end_date : Date
+  notes : String
+}
+
+entity "AI_Report" as ai_report {
+  * id : Integer <<PK>>
+  --
+  patient_id : Integer <<FK>>
+  generated_by_id : Integer <<FK>>
+  summary : Text
+  recommendations : Text
+  created_at : DateTime
+}
+
+user ||--o{ condition : "diagnoses"
+user ||--o{ medication : "prescribes"
+user ||--o{ ai_report : "generates"
+
+patient ||--o{ condition : "has"
+patient ||--o{ medication : "receives"
+patient ||--o{ ai_report : "subject of"
+
+@enduml
