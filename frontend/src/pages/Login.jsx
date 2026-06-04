@@ -6,6 +6,7 @@ import api from '../services/api';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/Card';
+import logo from '../assets/logo.png';
 
 export default function Login() {
   const [username, setUsername] = useState('admin');
@@ -38,9 +39,9 @@ export default function Login() {
       
       <Card className="w-full max-w-[420px] shadow-2xl border-white/20 glass z-10 fade-in">
         <CardHeader className="space-y-3 pb-8 text-center pt-10">
-          <div className="flex justify-center mb-2">
-            <div className="h-20 w-20 bg-primary/10 rounded-2xl flex items-center justify-center shadow-inner">
-              <ShieldCheck className="h-10 w-10 text-primary" />
+          <div className="flex justify-center mb-4">
+            <div className="bg-white p-2 rounded-2xl shadow-md border border-border/20 flex items-center justify-center h-20 w-64">
+              <img src={logo} className="h-full w-full object-contain" alt="ClinRAG Logo" />
             </div>
           </div>
           <CardTitle className="text-3xl font-bold tracking-tight">Secure Access</CardTitle>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
 import { Users, UserPlus, LogOut, LayoutDashboard, Shield, ChevronRight, Moon, Sun } from 'lucide-react';
 import { cn } from '../utils/cn';
+import logo from '../assets/logo.png';
 
 export default function Layout() {
   const navigate = useNavigate();
@@ -67,16 +68,14 @@ export default function Layout() {
     <div className="flex h-screen bg-background text-foreground transition-colors duration-300">
       {/* Sidebar */}
       <aside className="w-72 border-r bg-card/80 backdrop-blur-xl flex flex-col shadow-2xl z-10 transition-all duration-300 relative print-hidden">
-        <div className="p-8 border-b border-border/50">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Users className="h-6 w-6 text-primary" />
+        <div className="p-6 border-b border-border/50">
+          <Link to="/" className="flex flex-col gap-2 group">
+            <div className="bg-white p-2 rounded-xl shadow-sm border border-border/40 flex items-center justify-center h-16 w-full group-hover:scale-[1.02] transition-transform">
+              <img src={logo} className="h-full w-full object-contain" alt="ClinRAG Logo" />
             </div>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-500">
-                ClinRAG
-              </h2>
-              <p className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground mt-0.5">Medical Hub</p>
+            <div className="px-1 flex items-center justify-between">
+              <p className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground/80">Medical Hub</p>
+              <span className="inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[8px] font-bold text-primary tracking-normal">RAG v1.0</span>
             </div>
           </Link>
         </div>

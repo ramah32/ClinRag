@@ -26,8 +26,8 @@ def call_llm(prompt: str) -> str:
                 }
             ],
 
-            temperature=0.1,        # 🔥 more deterministic (important for medical)
-            max_tokens=350,         # 🔥 avoid cutoff but still controlled
+            temperature=0.1,      
+            max_tokens=350,        
             top_p=0.9,
         )
 
