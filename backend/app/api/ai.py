@@ -1,5 +1,8 @@
+from typing import List, Optional
+from types import SimpleNamespace
+from datetime import datetime
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.services.llm_service import call_llm
 from app.services.formatter import format_clinical_case
@@ -16,6 +19,32 @@ class AnalyzeRequest(BaseModel):
     symptoms: list[str]
     diagnosis: str
     proposed_medications: list[str]
+
+
+class ConditionSchema(BaseModel):
+    name: str
+    diagnosed_at: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class MedicationSchema(BaseModel):
+    name: str
+    dosage: Optional[str] = None
+    frequency: Optional[str] = None
+
+
+class StandalonePatientSchema(BaseModel):
+    age: int
+    gender: str
+    conditions: List[ConditionSchema] = Field(default_factory=list)
+    medications: List[MedicationSchema] = Field(default_factory=list)
+
+
+class StandaloneAnalyzeRequest(BaseModel):
+    patient: StandalonePatientSchema
+    symptoms: List[str] = Field(default_factory=list)
+    diagnosis: Optional[str] = None
+    proposed_medications: List[str] = Field(default_factory=list)
 
 
 @router.post("/analyze")
@@ -49,5 +78,52 @@ def analyze(request: AnalyzeRequest, db: Session = Depends(get_db)):
     )
     db.add(new_report)
     db.commit()
+
+    return {"result": result}
+
+
+@router.post("/analyze/standalone")
+def analyze_standalone(request: StandaloneAnalyzeRequest):
+    # Map request models to a mock object structure expected by format_clinical_case
+    mock_conditions = []
+    for c in request.patient.conditions:
+        diagnosed_date = None
+        if c.diagnosed_at:
+            try:
+                diagnosed_date = datetime.fromisoformat(c.diagnosed_at.replace("Z", "+00:00"))
+            except Exception:
+                pass
+        mock_conditions.append(
+            SimpleNamespace(name=c.name, diagnosed_at=diagnosed_date, notes=c.notes)
+        )
+
+    mock_medications = []
+    for m in request.patient.medications:
+        mock_medications.append(
+            SimpleNamespace(name=m.name, dosage=m.dosage, frequency=m.frequency)
+        )
+
+    mock_patient = SimpleNamespace(
+        age=request.patient.age,
+        gender=request.patient.gender,
+        conditions=mock_conditions,
+        medications=mock_medications,
+    )
+
+    context = generate_context(
+        request.symptoms,
+        request.diagnosis,
+        request.proposed_medications
+    )
+
+    prompt = format_clinical_case(
+        patient=mock_patient,
+        symptoms=request.symptoms,
+        diagnosis=request.diagnosis,
+        proposed_medications=request.proposed_medications,
+        context=context
+    )
+
+    result = call_llm(prompt)
 
     return {"result": result}

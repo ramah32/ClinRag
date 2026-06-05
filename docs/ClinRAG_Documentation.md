@@ -46,7 +46,7 @@ The primary architectural components include:
 -   **Relational Data Layer (PostgreSQL)**: An ACID-compliant relational database that serves as the source of truth for structured operational data, including user credentials, patient demographics, diagnosed conditions, and prescription logs.
 -   **Vector Intelligence Layer (Qdrant)**: A highly optimized vector database engineered to store dense and sparse vector embeddings. Qdrant handles the rapid similarity searches necessary for the RAG retrieval phase.
 
-![System Overview Architecture](./diagrams/ClinRAG%20System%20Overview%20Architecture.png)
+![System Overview Architecture](./diagrams/ClinRAG%20System%20Overview%20Architecture%202.0.png)
 
 ---
 
@@ -99,7 +99,27 @@ The FastAPI backend operates as a secure, high-throughput intermediary. It is de
 -   **Routing & Pydantic Validation**: Endpoints are logically segregated into modular routers (e.g., `/api/v1/patient`, `/api/v1/ai`). FastAPI utilizes Pydantic schemas to enforce strict data validation; any malformed request payloads are instantly rejected before reaching the business logic.
 -   **Service & Data Layers**: The routing layer delegates complex operations to the Service Layer, which orchestrates actions between the LLM engine and the Data Access Layer. The Data Access layer utilizes SQLAlchemy, a powerful Object-Relational Mapper (ORM), to execute secure, parameterized SQL transactions against the PostgreSQL database, eliminating the risk of SQL injection.
 
-![Backend API Pipeline](./diagrams/ClinRAG%20Backend%20API%20Pipeline.png)
+![Backend API Pipeline](./diagrams/ClinRAG%20Backend%20API%20Pipeline%202.0.png)
+
+### 5.1 The Plug-and-Play Stateless Medical Engine API
+
+To support direct integrations with external systems (such as hospital EHR/EMR registries), ClinRAG exposes a decoupled **Plug-and-Play Medical Engine API**. This endpoint executes the complete RAG and LLM validation pipeline in a stateless manner, bypassing the local PostgreSQL database:
+
+- **Route**: `POST /api/v1/ai/analyze/standalone`
+- **Fully Stateless Business Logic**: The host system supplies the complete patient profile (age, gender, active conditions, current medications, symptoms, and proposed prescriptions) directly in the request payload. The backend maps this to in-memory adapter structures (`SimpleNamespace`), bypassing all database operations.
+- **On-Demand Context Retrieval**: It dynamically queries the Qdrant hybrid-search index for safety rules, warnings, and drug-drug interactions matching the input parameters.
+- **Actionable CDS Response**: After formatting the context window and executing the LLM safety audit, the clinical recommendations and justification are returned directly in the HTTP response. This allows hospital IT architectures to leverage ClinRAG's clinical decision support logic as a secure, stateless external microservice.
+
+### 5.2 Real-World Medical Industry Integration & EHR Interoperability
+
+In clinical practice, the stateless Plug-and-Play API can be integrated directly with existing hospital software, such as EHR/EMR platforms (e.g., Epic, Cerner, or open-source solutions like OpenEMR). The integration architecture leverages modern medical standards:
+
+- **EHR Event Triggers (CDS Hooks)**: When a clinician begins drafting a new prescription or noting down a diagnosis in their EHR interface, the action triggers a standard **CDS Hook** event in the background.
+- **FHIR Translation**: A hospital integration engine intercepts the event, collects the patient's record payload in standard **HL7/FHIR (Fast Healthcare Interoperability Resources)** JSON format, and maps the relevant attributes (age, gender, active conditions, current medications, symptoms, and target prescriptions) to the ClinRAG `/analyze/standalone` request schema.
+- **Stateless Auditing**: ClinRAG instantly runs the RAG search against Qdrant, scores drug interactions and clinical safety guidelines, and queries the LLM under a strict safety policy.
+- **Actionable Alerts**: If a drug-drug interaction or condition-drug contraindication is identified, ClinRAG returns a warning payload. The EHR parses this payload and renders a high-priority "Card" warning on the doctor's screen before the order is finalized.
+
+This design enables hospital IT departments to deploy ClinRAG as a highly portable, containerized microservice that plugs directly into existing prescribing workflows without modifying the hospital's central patient registry database schema.
 
 ---
 

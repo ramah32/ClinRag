@@ -4,18 +4,18 @@ skinparam BoxPadding 10
 
 title ClinRAG Backend API Pipeline
 
-actor "Frontend Client" as Client
+actor "Frontend Client / EHR System" as Client
 
 node "FastAPI Application (main.py)" {
   component "CORS Middleware" as CORS
-  component "Auth Middleware (JWT)" as Auth
+  component "Auth Middleware (JWT/Optional)" as Auth
   
   folder "API Routers (app/api/)" as Routers {
     node "auth.py"
     node "patient.py"
     node "condition.py"
     node "medication.py"
-    node "ai.py"
+    node "ai.py (with /analyze/standalone)" as ai_router
     node "user.py"
   }
 }
@@ -26,21 +26,32 @@ folder "Business Logic (app/services/)" as Logic {
   node "CRUD / Entity Logic"
 }
 
+folder "RAG Engine (app/rag/)" as RAG {
+  node "Query Builder & Hybrid Search" as rag_engine
+}
+
 folder "Data Access (app/db/ & app/models/)" as Data {
   node "SQLAlchemy Session" as session
   node "Pydantic Schemas (app/schemas/)" as schemas
 }
 
 database "PostgreSQL" as PG
+database "Qdrant Vector DB" as QD
 
 Client --> CORS : HTTP Request
-CORS --> Auth : Validate Token
+CORS --> Auth : Validate Token / Headers
 Auth --> Routers : Route to Endpoint
 
 Routers <--> schemas : Validate Request/Response Payload
-Routers --> Logic : Trigger Service Action
 
+' Relational database path
+Routers --> Logic : Trigger CRUD/Auth Action
 Logic --> session : Execute ORM Queries
 session <--> PG : SQL Transactions
+
+' Stateless RAG path
+ai_router --> rag_engine : Stateless Context Generation
+rag_engine <--> QD : Query Vector Embeddings
+ai_router --> Logic : call_llm(prompt)
 
 @enduml

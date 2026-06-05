@@ -6,9 +6,10 @@ skinparam BoxPadding 10
 title ClinRAG System Overview Architecture
 
 actor "Hospital Staff (Doctor/Nurse)" as User
+actor "External EHR/EMR System" as EHR
 
 node "Frontend (Client Context)" {
-    component "React Web Application (Vite + Webpack)" as ReactApp
+    component "React Web Application (Vite)" as ReactApp
     component "Tailwind CSS UI" as Tailwind
     ReactApp -down-> Tailwind : Renders
 }
@@ -23,7 +24,8 @@ database "PostgreSQL Relational DB" as Postgres
 database "Qdrant Vector Database" as Qdrant
 
 User <--> ReactApp : "HTTP/HTTPS (Browser)"
-ReactApp <--> FastAPI : "REST API \n(JSON, JWT Auth)"
+ReactApp <--> FastAPI : "REST API (JSON, JWT Auth)"
+EHR <--> FastAPI : "Stateless API (HL7/FHIR or Standalone JSON)"
 
 FastAPI <--> ORM : "CRUD Operations"
 ORM <--> Postgres : "SQL / SQLAlchemy"
