@@ -1,0 +1,96 @@
+@startuml sequence_diagram
+autonumber
+skinparam {
+    BackgroundColor #FFFFFF
+    RoundCorner 8
+    
+    ParticipantBackgroundColor #E0F2F1
+    ParticipantBorderColor #004D40
+    ParticipantFontName Segoe UI
+    ParticipantFontSize 12
+    ParticipantFontColor #00251A
+    
+    ActorBackgroundColor #E2F1F1
+    ActorBorderColor #006064
+    ActorFontName Segoe UI
+    ActorFontSize 12
+    ActorFontColor #00363A
+    
+    ArrowColor #006064
+    ArrowThickness 1.5
+    
+    LifeLineBorderColor #004D40
+    LifeLineBackgroundColor #E0F2F1
+    
+    BoxBorderColor #B2DFDB
+    BoxBackgroundColor #F8FDFD
+    BoxFontName Segoe UI
+    BoxFontSize 12
+    BoxFontColor #004D40
+}
+
+title ClinRAG Clinical Case Analysis Sequence Diagram
+
+actor "Clinician\n(Doctor/Nurse)" as User
+participant "React Frontend\n(PatientProfile.jsx)" as FE
+participant "FastAPI Backend\n(app/api/ai.py)" as BE
+database "PostgreSQL\n(Relational DB)" as DB
+participant "RAG Engine\n(app/rag/)" as RAG
+database "Qdrant\n(Vector DB)" as Qdrant
+participant "LLM Service\n(app/services/llm_service.py)" as LLM
+participant "Groq API\n(Llama 3.1 Model)" as Groq
+
+User -> FE : Fill clinical form & click "Analyze Case"
+activate FE
+
+FE -> BE : HTTP POST /api/v1/ai/analyze\n[payload: patient_id, symptoms, diagnosis, proposed_meds]\n[headers: Authorization JWT]
+activate BE
+
+BE -> BE : Authenticate request & check RBAC privileges
+
+BE -> DB : Query patient record & conditions & medications\n(get_patient_by_id)
+activate DB
+DB --> BE : Return Patient and associated entities
+deactivate DB
+
+BE -> RAG : generate_context(symptoms, diagnosis, proposed_meds)
+activate RAG
+
+RAG -> RAG : build_queries()\n(Generate search permutations)
+
+RAG -> RAG : Encode dense & sparse embeddings\n(all-MiniLM-L6-v2 + bm25)
+
+RAG -> Qdrant : Batch query similarity search\n(query_batch_points)
+activate Qdrant
+Qdrant --> RAG : Return raw points with score & payloads
+deactivate Qdrant
+
+RAG -> RAG : filter_chunks() & build_context()\n(Prioritize Safety Rules, Interactions, Dosages)
+RAG --> BE : Return formatted text context (top 8 chunks)
+deactivate RAG
+
+BE -> BE : format_clinical_case()\n(Construct prompt with safety rules, patient data & context)
+
+BE -> LLM : call_llm(assembled_prompt)
+activate LLM
+
+LLM -> Groq : POST /chat/completions\n[temperature=0.1, max_tokens=350]
+activate Groq
+Groq --> LLM : Return generated clinical recommendation
+deactivate Groq
+
+LLM --> BE : Cleaned report text
+deactivate LLM
+
+BE -> DB : Save new AIReport (patient_id, symptoms, diagnosis, report_text)
+activate DB
+DB --> BE : Confirm transaction success
+deactivate DB
+
+BE --> FE : HTTP 200 OK {"result": report_text}
+deactivate BE
+
+FE --> User : Display structured recommendation & confidence level
+deactivate FE
+
+@enduml

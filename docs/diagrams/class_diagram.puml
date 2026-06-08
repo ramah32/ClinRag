@@ -1,0 +1,169 @@
+@startuml class_diagram
+skinparam {
+    BackgroundColor #FFFFFF
+    RoundCorner 8
+    
+    ClassBackgroundColor #E0F2F1
+    ClassBorderColor #004D40
+    ClassFontName Segoe UI
+    ClassFontSize 11
+    ClassFontColor #00251A
+    ClassHeaderBackgroundColor #004D40
+    ClassHeaderFontColor #FFFFFF
+    ClassHeaderFontName Segoe UI
+    ClassHeaderFontSize 12
+    
+    ArrowColor #006064
+    ArrowThickness 1.5
+    
+    PackageBorderColor #B2DFDB
+    PackageBackgroundColor #F8FDFD
+    PackageFontColor #004D40
+    PackageFontName Segoe UI
+    PackageFontSize 13
+}
+
+title ClinRAG Backend System Class Diagram
+
+package "Models (Database Layer - SQLAlchemy)" {
+    class Base {
+        + metadata : MetaData
+    }
+
+    class User {
+        + id : Integer <<PK>>
+        + username : String <<UNIQUE>>
+        + first_name : String
+        + last_name : String
+        + password_hash : String
+        + role : String
+    }
+
+    class Patient {
+        + id : Integer <<PK>>
+        + first_name : String
+        + last_name : String
+        + date_of_birth : Date
+        + gender : String
+        + created_at : DateTime
+        --
+        + age() : int <<property>>
+    }
+
+    class Condition {
+        + id : Integer <<PK>>
+        + name : String
+        + patient_id : Integer <<FK>>
+        + diagnosed_at : DateTime
+        + notes : String
+        + created_by_name : String
+        --
+        + __repr__() : str
+    }
+
+    class Medication {
+        + id : Integer <<PK>>
+        + name : String
+        + patient_id : Integer <<FK>>
+        + dosage : String
+        + frequency : String
+        + start_date : DateTime
+        + end_date : DateTime
+        + notes : String
+        + created_by_name : String
+    }
+
+    class AIReport {
+        + id : Integer <<PK>>
+        + patient_id : Integer <<FK>>
+        + symptoms : String
+        + diagnosis : String
+        + proposed_medications : String
+        + report_text : Text
+        + created_at : DateTime
+    }
+
+    Base <|-- User
+    Base <|-- Patient
+    Base <|-- Condition
+    Base <|-- Medication
+    Base <|-- AIReport
+
+    Patient "1" *-- "0..*" Condition : conditions (cascade delete)
+    Patient "1" *-- "0..*" Medication : medications (cascade delete)
+    Patient "1" *-- "0..*" AIReport : ai_reports (cascade delete)
+
+    Condition "0..*" o-- "1" Patient : patient
+    Medication "0..*" o-- "1" Patient : patient
+    AIReport "0..*" o-- "1" Patient : patient
+}
+
+package "Schemas (Validation Layer - Pydantic)" {
+    class AnalyzeRequest {
+        + patient_id : int
+        + symptoms : list[str]
+        + diagnosis : str
+        + proposed_medications : list[str]
+    }
+
+    class ConditionSchema {
+        + name : str
+        + diagnosed_at : str | None
+        + notes : str | None
+    }
+
+    class MedicationSchema {
+        + name : str
+        + dosage : str | None
+        + frequency : str | None
+    }
+
+    class StandalonePatientSchema {
+        + age : int
+        + gender : str
+        + conditions : list[ConditionSchema]
+        + medications : list[MedicationSchema]
+    }
+
+    class StandaloneAnalyzeRequest {
+        + patient : StandalonePatientSchema
+        + symptoms : list[str]
+        + diagnosis : str | None
+        + proposed_medications : list[str]
+    }
+
+    StandaloneAnalyzeRequest *-- StandalonePatientSchema
+    StandalonePatientSchema *-- ConditionSchema
+    StandalonePatientSchema *-- MedicationSchema
+}
+
+package "Services & Controllers (Business Logic)" {
+    class AIRouter <<FastAPI Router>> {
+        + analyze(request: AnalyzeRequest, db: Session) : dict
+        + analyze_standalone(request: StandaloneAnalyzeRequest) : dict
+    }
+
+    class RAGEngine <<Module>> {
+        + generate_context(symptoms: list, diagnosis: str, medications: list) : str
+        + retrieve_chunks(symptoms: list, diagnosis: str, medications: list, top_k: int) : list
+        + filter_chunks(chunks: list, diagnosis: str, medications: list, max_items: int) : list
+        + build_context(filtered_chunks: list) : str
+    }
+
+    class FormatterService <<Module>> {
+        + format_clinical_case(patient: object, symptoms: list, diagnosis: str, proposed_medications: list, context: str) : str
+    }
+
+    class LLMService <<Module>> {
+        + call_llm(prompt: str) : str
+    }
+
+    AIRouter ..> AnalyzeRequest : validates
+    AIRouter ..> StandaloneAnalyzeRequest : validates
+    
+    AIRouter --> RAGEngine : generates retrieval context
+    AIRouter --> FormatterService : formats clinical case prompt
+    AIRouter --> LLMService : invokes LLM inference
+}
+
+@enduml
