@@ -9,9 +9,9 @@ QDRANT_PORT = int(QDRANT_PORT_STR) if QDRANT_PORT_STR else None
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 if QDRANT_URL.startswith("http://") or QDRANT_URL.startswith("https://"):
-    client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+    client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY, timeout=60.0)
 else:
-    client = QdrantClient(host=QDRANT_URL, port=QDRANT_PORT or 6333, api_key=QDRANT_API_KEY)
+    client = QdrantClient(host=QDRANT_URL, port=QDRANT_PORT or 6333, api_key=QDRANT_API_KEY, timeout=60.0)
 dense_model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
 sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
