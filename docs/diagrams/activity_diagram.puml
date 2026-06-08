@@ -35,7 +35,7 @@ start
 :Receive Clinical Case Analysis Request;
 
 if (Is Request Stateful?) then (yes [POST /api/v1/ai/analyze])
-    partition "PostgreSQL DB Retrieval" {
+    partition "Neon Postgres DB Retrieval" {
         :Extract patient_id;
         :Query Patient Demographics (Age, Gender) via SQLAlchemy;
         :Query Patient Active Conditions;
@@ -85,9 +85,9 @@ partition "Generation Phase" {
 }
 
 if (Is Request Stateful?) then (yes)
-    partition "PostgreSQL Persistence" {
+    partition "Neon Postgres Persistence" {
         :Create AIReport entity with symptoms,\ndiagnosis, proposed medications, and report text;
-        :Commit transaction to PostgreSQL database;
+        :Commit transaction to Neon PostgreSQL database;
     }
 else (no)
     :Skip database operations (Stateless Mode);

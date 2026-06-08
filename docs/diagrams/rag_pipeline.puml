@@ -10,7 +10,7 @@ package "1. Ingestion Pipeline (ingest.py)" {
     database "Data Sources (.json)" as Data
     node "Data Chunking Logic" as Chunking
     node "Multi-Model Embedder" as IngestEmbedder
-    collections "Qdrant Vector Database" as Qdrant
+    collections "Qdrant Cloud" as Qdrant
     
     Data --> Chunking : Loads Medical Rules, Diseases, Medications
     Chunking --> IngestEmbedder : Structures text & payloads

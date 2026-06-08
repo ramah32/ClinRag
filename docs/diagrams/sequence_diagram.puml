@@ -32,11 +32,11 @@ skinparam {
 title ClinRAG Clinical Case Analysis Sequence Diagram
 
 actor "Clinician\n(Doctor/Nurse)" as User
-participant "React Frontend\n(PatientProfile.jsx)" as FE
-participant "FastAPI Backend\n(app/api/ai.py)" as BE
-database "PostgreSQL\n(Relational DB)" as DB
+participant "React Frontend (Vercel)\n(PatientProfile.jsx)" as FE
+participant "FastAPI Backend (Render)\n(app/api/ai.py)" as BE
+database "Neon Postgres\n(Relational DB)" as DB
 participant "RAG Engine\n(app/rag/)" as RAG
-database "Qdrant\n(Vector DB)" as Qdrant
+database "Qdrant Cloud\n(Vector DB)" as Qdrant
 participant "LLM Service\n(app/services/llm_service.py)" as LLM
 participant "Groq API\n(Llama 3.1 Model)" as Groq
 

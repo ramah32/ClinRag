@@ -35,8 +35,8 @@ folder "Data Access (app/db/ & app/models/)" as Data {
   node "Pydantic Schemas (app/schemas/)" as schemas
 }
 
-database "PostgreSQL" as PG
-database "Qdrant Vector DB" as QD
+database "Neon Postgres DB" as PG
+database "Qdrant Cloud" as QD
 
 Client --> CORS : HTTP Request
 CORS --> Auth : Validate Token / Headers

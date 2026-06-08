@@ -43,6 +43,6 @@ pages --> authCtx : Consumes user state
 authCtx --> auth : Login/Logout Logic
 
 pages --> api : Fetches clinical data
-api --> "Backend API (FastAPI)" : Axios/Fetch HTTP Calls
+api --> "Render Backend API" : Axios/Fetch HTTP Calls
 
 @enduml

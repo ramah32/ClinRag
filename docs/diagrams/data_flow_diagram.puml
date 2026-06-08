@@ -1,0 +1,79 @@
+@startuml data_flow_diagram
+skinparam {
+    BackgroundColor #FFFFFF
+    RoundCorner 8
+    
+    EntityBackgroundColor #E0F2F1
+    EntityBorderColor #004D40
+    EntityFontName Segoe UI
+    EntityFontSize 12
+    EntityFontColor #00251A
+    
+    ProcessBackgroundColor #E2F1F1
+    ProcessBorderColor #006064
+    ProcessFontName Segoe UI
+    ProcessFontSize 11
+    ProcessFontColor #00363A
+    
+    StorageBackgroundColor #FFFFFF
+    StorageBorderColor #004D40
+    StorageFontName Segoe UI
+    StorageFontSize 11
+    StorageFontColor #00251A
+    
+    ArrowColor #006064
+    ArrowThickness 1.5
+}
+
+title ClinRAG Data Flow Diagram (DFD Level 1)
+
+entity "Clinician\n(Doctor/Nurse)" as Clinician
+entity "External EHR/EMR" as EHR
+
+control "P1\nAuthenticate User" as P1
+control "P2\nManage Patient Registry" as P2
+control "P3\nQuery Permutation Builder" as P3
+control "P4\nHybrid Context Retrieval" as P4
+control "P5\nCase Assessment Generator" as P5
+control "P6\nReport Logger" as P6
+
+database "D1: PostgreSQL DB\n(Neon Cloud)" as D1
+database "D2: Qdrant Vector DB\n(Qdrant Cloud)" as D2
+
+' Process 1: Auth
+Clinician --> P1 : "Submit Credentials"
+P1 <--> D1 : "Validate Password & Role"
+P1 --> Clinician : "Return JWT Token"
+
+' Process 2: CRUD
+Clinician --> P2 : "Add/Edit Patient, Conditions, Meds"
+P2 --> D1 : "Insert/Update Record Tables"
+P2 --> Clinician : "Confirm Database Write"
+
+' Process 3: Query Builder (triggered by stateful audit)
+Clinician --> P3 : "Trigger Stateful AI Audit\n[patient_id, symptoms, diagnosis, proposed_meds]"
+P3 --> D1 : "Fetch Patient Profile History"
+D1 --> P3 : "Return Patient details (Age, Gender, Meds, Conditions)"
+
+' Process 3: Query Builder (triggered by stateless audit)
+EHR --> P3 : "Trigger Standalone AI Audit\n[stateless patient JSON payload]"
+
+P3 --> P4 : "Send Query Text Strings\n(e.g. '[drug] interaction', '[disease] symptoms')"
+
+' Process 4: Hybrid Retrieval
+P4 --> D2 : "Query batch dense & sparse vectors"
+D2 --> P4 : "Return matching chunks + similarity scores"
+P4 --> P4 : "Apply Reciprocal Rank Fusion (RRF) & Filter\n(Prioritize Safety Rules, Interactions, Dosages)"
+P4 --> P5 : "Pass Top 8 prioritized context chunks"
+
+' Process 5: Generation
+P5 --> P5 : "Format prompt with Zero-Hallucination\n& Safety Override policies"
+P5 --> P5 : "Call external Groq LLM API"
+P5 --> Clinician : "Display Clinical Assessment & recommendations"
+P5 --> EHR : "Return Clinical Decision alert response"
+P5 --> P6 : "Send generated report text"
+
+' Process 6: Log
+P6 --> D1 : "Save AIReport record"
+
+@enduml
