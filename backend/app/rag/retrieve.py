@@ -5,9 +5,14 @@ from fastembed import SparseTextEmbedding
 
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "medical_knowledge")
 QDRANT_URL = os.getenv("QDRANT_URL", "localhost")
-QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
+QDRANT_PORT_STR = os.getenv("QDRANT_PORT")
+QDRANT_PORT = int(QDRANT_PORT_STR) if QDRANT_PORT_STR else None
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
-client = QdrantClient(QDRANT_URL, port=QDRANT_PORT)
+if QDRANT_URL.startswith("http://") or QDRANT_URL.startswith("https://"):
+    client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+else:
+    client = QdrantClient(host=QDRANT_URL, port=QDRANT_PORT or 6333, api_key=QDRANT_API_KEY)
 dense_model = SentenceTransformer("all-MiniLM-L6-v2")
 sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
