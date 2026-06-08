@@ -8,12 +8,8 @@ alembic
 
 qdrant-client
 sentence-transformers
-llama-index
-llama
-
-pandas
-httpx
-tiktoken
+fastembed
+groq
 
 pytest
 black
