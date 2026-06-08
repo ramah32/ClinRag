@@ -1,7 +1,6 @@
 import os
 from qdrant_client import QdrantClient, models
-from sentence_transformers import SentenceTransformer
-from fastembed import SparseTextEmbedding
+from fastembed import TextEmbedding, SparseTextEmbedding
 import json
 import uuid
 import itertools
@@ -83,7 +82,7 @@ import time
 
 def ingest():
     print("🧠 Loading embedding models (Dense & Sparse)...")
-    dense_model = SentenceTransformer("all-MiniLM-L6-v2")
+    dense_model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
     sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
     print("📂 Loading JSON files...")
@@ -117,7 +116,7 @@ def ingest():
         texts = [c["text"] for c in batch]
         
         print(f"🧠 Encoding batch {i // batch_size + 1}/{(len(chunks) + batch_size - 1) // batch_size}...")
-        dense_vectors = dense_model.encode(texts)
+        dense_vectors = list(dense_model.embed(texts))
         sparse_vectors = list(sparse_model.embed(texts))
         
         points = []

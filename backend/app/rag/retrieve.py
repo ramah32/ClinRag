@@ -1,7 +1,6 @@
 import os
 from qdrant_client import QdrantClient, models
-from sentence_transformers import SentenceTransformer
-from fastembed import SparseTextEmbedding
+from fastembed import TextEmbedding, SparseTextEmbedding
 
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "medical_knowledge")
 QDRANT_URL = os.getenv("QDRANT_URL", "localhost")
@@ -13,7 +12,7 @@ if QDRANT_URL.startswith("http://") or QDRANT_URL.startswith("https://"):
     client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
 else:
     client = QdrantClient(host=QDRANT_URL, port=QDRANT_PORT or 6333, api_key=QDRANT_API_KEY)
-dense_model = SentenceTransformer("all-MiniLM-L6-v2")
+dense_model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
 sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
 
@@ -48,7 +47,7 @@ def retrieve_chunks(symptoms, diagnosis, medications, top_k=15):
         return []
 
     # Encode all dense and sparse vectors at once (batching model execution)
-    dense_vectors = dense_model.encode(queries)
+    dense_vectors = list(dense_model.embed(queries))
     sparse_vectors = list(sparse_model.embed(queries))
 
     # Build Qdrant batch requests with Hybrid Search (RRF)
