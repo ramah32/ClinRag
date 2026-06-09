@@ -185,7 +185,7 @@ export default function PatientList() {
                         {formatDate(patient.date_of_birth)}
                       </td>
                       <td className="p-4 align-middle text-muted-foreground font-mono">
-                        {patient.age} y/o
+                        {patient.age}
                       </td>
                       <td className="p-4 align-middle text-muted-foreground">
                         {patient.gender}
