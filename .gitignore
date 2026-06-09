@@ -4,3 +4,5 @@ __pycache__/
 .env
 .vscode
 *.puml
+*Ghoneim*.pdf
+*drugbank_clean.csv
