@@ -155,7 +155,13 @@ export default function PatientList() {
                       className="h-12 px-4 text-left align-middle font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground"
                       onClick={() => handleSort('age')}
                     >
-                      Age/Gender {getSortIcon('age')}
+                      Age {getSortIcon('age')}
+                    </th>
+                    <th 
+                      className="h-12 px-4 text-left align-middle font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground"
+                      onClick={() => handleSort('gender')}
+                    >
+                      Gender {getSortIcon('gender')}
                     </th>
                     <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground select-none">Conditions</th>
                     <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground select-none">Action</th>
@@ -178,8 +184,11 @@ export default function PatientList() {
                       <td className="p-4 align-middle text-muted-foreground font-mono">
                         {formatDate(patient.date_of_birth)}
                       </td>
+                      <td className="p-4 align-middle text-muted-foreground font-mono">
+                        {patient.age} y/o
+                      </td>
                       <td className="p-4 align-middle text-muted-foreground">
-                        {patient.age} y/o • {patient.gender}
+                        {patient.gender}
                       </td>
                       <td className="p-4 align-middle">
                         <Badge variant="secondary" className="px-2 py-0.5 font-normal">
