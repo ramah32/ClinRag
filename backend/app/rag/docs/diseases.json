@@ -138,5 +138,82 @@
     "symptoms": ["fatigue", "weight changes"],
     "treatment": [],
     "notes": "Hormonal imbalance."
+  },
+  {
+    "type": "disease",
+    "name": "Chronic Obstructive Pulmonary Disease",
+    "symptoms": ["shortness of breath", "chronic cough", "wheezing", "sputum production"],
+    "treatment": ["salbutamol", "ipratropium"],
+    "notes": "Avoid non-selective beta-blockers due to risk of severe bronchospasm."
+  },
+  {
+    "type": "disease",
+    "name": "Gastroesophageal Reflux Disease",
+    "symptoms": ["heartburn", "acid reflux", "chest pain", "difficulty swallowing"],
+    "treatment": ["omeprazole", "famotidine"],
+    "notes": "Avoid chronic use of proton pump inhibitors without monitoring."
+  },
+  {
+    "type": "disease",
+    "name": "Hypothyroidism",
+    "symptoms": ["fatigue", "weight gain", "cold intolerance", "dry skin"],
+    "treatment": ["levothyroxine"],
+    "notes": "Requires thyroid hormone replacement. Take on an empty stomach."
+  },
+  {
+    "type": "disease",
+    "name": "Hyperthyroidism",
+    "symptoms": ["weight loss", "rapid heart rate", "anxiety", "heat intolerance"],
+    "treatment": ["methimazole", "propranolol"],
+    "notes": "Thyroid hormone overproduction."
+  },
+  {
+    "type": "disease",
+    "name": "Urinary Tract Infection",
+    "symptoms": ["painful urination", "frequent urination", "cloudy urine", "pelvic pain"],
+    "treatment": ["ciprofloxacin", "nitrofurantoin"],
+    "notes": "Bacterial infection of the urinary tract."
+  },
+  {
+    "type": "disease",
+    "name": "Osteoporosis",
+    "symptoms": ["back pain", "loss of height", "stooped posture", "easy fractures"],
+    "treatment": ["alendronate", "calcium"],
+    "notes": "Bone thinning disease."
+  },
+  {
+    "type": "disease",
+    "name": "Gout",
+    "symptoms": ["severe joint pain", "redness in big toe", "swelling", "warmth"],
+    "treatment": ["colchicine", "allopurinol", "ibuprofen"],
+    "notes": "Form of inflammatory arthritis caused by uric acid accumulation. Discontinue allopurinol if rash occurs."
+  },
+  {
+    "type": "disease",
+    "name": "Atrial Fibrillation",
+    "symptoms": ["palpitations", "fatigue", "dizziness", "shortness of breath"],
+    "treatment": ["warfarin", "propranolol", "digoxin"],
+    "notes": "Irregular, rapid heart rate. Avoid combining warfarin with aspirin due to major bleeding risks."
+  },
+  {
+    "type": "disease",
+    "name": "Hyperlipidemia",
+    "symptoms": ["high cholesterol"],
+    "treatment": ["atorvastatin", "simvastatin"],
+    "notes": "Elevated lipids in the blood. Statins should not be used in active liver disease."
+  },
+  {
+    "type": "disease",
+    "name": "Rheumatoid Arthritis",
+    "symptoms": ["joint pain", "joint swelling", "morning stiffness"],
+    "treatment": ["methotrexate", "ibuprofen"],
+    "notes": "Autoimmune disease. Methotrexate is highly contraindicated in pregnancy."
+  },
+  {
+    "type": "disease",
+    "name": "Allergic Rhinitis",
+    "symptoms": ["sneezing", "runny nose", "itchy eyes"],
+    "treatment": ["loratadine", "fluticasone"],
+    "notes": "Allergic reaction in the nasal passages."
   }
 ]

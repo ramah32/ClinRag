@@ -93,5 +93,80 @@
     "type": "rule",
     "category": "clinical_logic",
     "text": "Treatment must match diagnosis; bacterial infections require antibiotics while viral infections do not."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Beta-blockers like propranolol are contraindicated in patients with asthma or COPD due to the risk of severe bronchospasm."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Lisinopril is contraindicated in patients with a history of angioedema."
+  },
+  {
+    "type": "rule",
+    "category": "safety",
+    "text": "Metformin should be held prior to and for 48 hours after administration of iodinated contrast media due to lactic acidosis risk."
+  },
+  {
+    "type": "rule",
+    "category": "interaction",
+    "text": "Spironolactone combined with ACE inhibitors like lisinopril increases the risk of severe hyperkalemia."
+  },
+  {
+    "type": "rule",
+    "category": "interaction",
+    "text": "Warfarin combined with aspirin increases the risk of major gastrointestinal and systemic bleeding."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Warfarin is highly contraindicated in pregnancy due to severe teratogenic risks."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Atorvastatin and simvastatin are contraindicated in patients with active liver disease."
+  },
+  {
+    "type": "rule",
+    "category": "dosage",
+    "text": "Levothyroxine should be administered on an empty stomach, at least 30-60 minutes before breakfast."
+  },
+  {
+    "type": "rule",
+    "category": "safety",
+    "text": "Colchicine dose should be reduced or avoided in patients with severe renal impairment."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Methotrexate is highly contraindicated in pregnant women."
+  },
+  {
+    "type": "rule",
+    "category": "safety",
+    "text": "Discontinue allopurinol immediately at the first sign of a skin rash due to risk of Stevens-Johnson syndrome."
+  },
+  {
+    "type": "rule",
+    "category": "dosage",
+    "text": "Simvastatin daily dosage should not exceed 20mg when co-administered with amlodipine."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Ciprofloxacin is contraindicated with tizanidine due to significant increase in tizanidine levels."
+  },
+  {
+    "type": "rule",
+    "category": "contraindication",
+    "text": "Sildenafil should not be used in patients taking nitrates (like nitroglycerin) due to risk of severe hypotension."
+  },
+  {
+    "type": "rule",
+    "category": "interaction",
+    "text": "Amiodarone combined with beta-blockers increases the risk of severe bradycardia and conduction blocks."
   }
 ]

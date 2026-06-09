@@ -1,16 +1,13 @@
 import os
 from dotenv import load_dotenv
+load_dotenv()
+
 from qdrant_client import QdrantClient, models
 from fastembed import TextEmbedding, SparseTextEmbedding
 import json
 import uuid
 import csv
 import time
-
-# Load env variables from backend/.env relative to this file
-base_dir = os.path.dirname(os.path.abspath(__file__))
-dotenv_path = os.path.join(base_dir, "..", "..", ".env")
-load_dotenv(dotenv_path)
 
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "medical_knowledge")
 QDRANT_URL = os.getenv("QDRANT_URL", "localhost")
@@ -226,7 +223,7 @@ def chunk_csv_rule(row):
 
 # --- Main Ingestion Function ---
 
-def ingest():
+def ingest(skip_csv=False, use_processed=False):
     print("[Model] Loading embedding models (Dense & Sparse)...")
     dense_model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
     sparse_model = SparseTextEmbedding("Qdrant/bm25")
@@ -235,7 +232,6 @@ def ingest():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     docs_dir = os.path.join(base_dir, "docs")
     
-    id_map = build_drug_id_map(docs_dir)
     chunks = []
     if not os.path.exists(docs_dir):
         print(f"[Error] docs directory not found at {docs_dir}")
@@ -247,7 +243,26 @@ def ingest():
             continue
         
         name_lower = filename.lower()
+        
+        # Check if pre-processed drugbank JSON file should be processed
+        if "drugbank_processed" in name_lower:
+            if skip_csv or not use_processed:
+                continue
+            print(f"[JSON] Loading pre-processed JSON file: {filename}")
+            try:
+                with open(filepath, encoding="utf-8") as f:
+                    data = json.load(f)
+                chunks.extend(data)
+            except Exception as e:
+                print(f"[Error] Failed to parse pre-processed JSON file {filename}: {e}")
+            continue
+
         if name_lower.endswith(".json"):
+            # Skip if it is any other medication JSON file and we are skipping CSV/meds
+            if "medication" in name_lower or "drug" in name_lower:
+                if skip_csv:
+                    continue
+            
             print(f"[JSON] Loading JSON file: {filename}")
             try:
                 with open(filepath, encoding="utf-8") as f:
@@ -269,8 +284,15 @@ def ingest():
                 print(f"[Error] Failed to parse JSON file {filename}: {e}")
 
         elif name_lower.endswith(".csv"):
+            if skip_csv:
+                continue
+            if use_processed and "drugbank_clean" in name_lower:
+                print(f"[Info] Skipping raw CSV {filename} because --use-processed is active.")
+                continue
+
             print(f"[CSV] Loading CSV file: {filename}")
             try:
+                id_map = build_drug_id_map(docs_dir)
                 with open(filepath, mode="r", encoding="utf-8-sig") as f:
                     reader = csv.DictReader(f)
                     
@@ -326,5 +348,17 @@ def ingest():
     print("[Success] Ingestion complete!")
 
 if __name__ == "__main__":
-    create_collection()
-    ingest()
+    import argparse
+    parser = argparse.ArgumentParser(description="Ingest ClinRAG knowledge dataset into Qdrant.")
+    parser.add_argument("--skip-csv", action="store_true", help="Skip heavy CSV and medication chunks to only ingest rules and diseases.")
+    parser.add_argument("--no-recreate", action="store_true", help="Do not wipe the collection before ingesting.")
+    parser.add_argument("--use-processed", action="store_true", help="Ingest pre-processed drugbank JSON instead of raw drugbank CSV.")
+    args = parser.parse_args()
+
+    if not args.no_recreate:
+        print("[Qdrant] Recreating collection...")
+        create_collection()
+    else:
+        print("[Qdrant] Collection will not be recreated. Appending/updating points.")
+
+    ingest(skip_csv=args.skip_csv, use_processed=args.use_processed)

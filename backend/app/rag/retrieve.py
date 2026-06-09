@@ -1,12 +1,9 @@
 import os
 from dotenv import load_dotenv
+load_dotenv()
+
 from qdrant_client import QdrantClient, models
 from fastembed import TextEmbedding, SparseTextEmbedding
-
-# Load env variables from backend/.env relative to this file
-base_dir = os.path.dirname(os.path.abspath(__file__))
-dotenv_path = os.path.join(base_dir, "..", "..", ".env")
-load_dotenv(dotenv_path)
 
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "medical_knowledge")
 QDRANT_URL = os.getenv("QDRANT_URL", "localhost")
