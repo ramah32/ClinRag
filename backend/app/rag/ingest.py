@@ -106,12 +106,41 @@ def parse_list_field(val):
                 return [str(x).strip() for x in parsed]
         except Exception:
             pass
+    # If the value contains space-separated tokens and no commas/semicolons, split by whitespace
+    if " " in val and not ("," in val or ";" in val):
+        return [x.strip() for x in val.split() if x.strip()]
     # Default to semicolon or comma delimiter
     delimiter = ";" if ";" in val else ","
     return [x.strip() for x in val.split(delimiter) if x.strip()]
 
 
-def chunk_csv_medication(row):
+
+def build_drug_id_map(docs_dir):
+    id_map = {}
+    if not os.path.exists(docs_dir):
+        return id_map
+    for filename in os.listdir(docs_dir):
+        filepath = os.path.join(docs_dir, filename)
+        if not os.path.isfile(filepath):
+            continue
+        name_lower = filename.lower()
+        if name_lower.endswith(".csv") and ("medication" in name_lower or "drug" in name_lower):
+            print(f"[Lookup] Scanning {filename} to build ID-to-name lookup...")
+            try:
+                with open(filepath, mode="r", encoding="utf-8-sig") as f:
+                    reader = csv.DictReader(f)
+                    for row in reader:
+                        db_id = get_val(row, ["drugbank-id", "id"])
+                        name = get_val(row, ["name", "drug_name", "drug", "title"])
+                        if db_id and name:
+                            id_map[db_id.strip()] = name.strip()
+            except Exception as e:
+                print(f"[Warning] Failed to parse {filename} for ID mapping: {e}")
+    print(f"[Success] Loaded {len(id_map)} ID-to-name mappings.")
+    return id_map
+
+
+def chunk_csv_medication(row, id_map=None):
     chunks = []
     name = get_val(row, ["name", "drug_name", "drug", "title"])
     if not name:
@@ -126,47 +155,28 @@ def chunk_csv_medication(row):
             "name": name
         })
 
-    interactions = parse_list_field(get_val(row, ["interactions", "interaction", "drug_interactions"]))
+    # Fetch from "drug-interactions", "interactions", "interaction", "drug_interactions"
+    interactions_val = get_val(row, ["drug-interactions", "interactions", "interaction", "drug_interactions"])
+    interactions = parse_list_field(interactions_val)
     if interactions:
-        chunks.append({
-            "text": f"{name} interacts with {', '.join(interactions)}.",
-            "type": "medication",
-            "name": name,
-            "category": "interaction"
-        })
-
-    dosage_raw = get_val(row, ["dosage", "dose"])
-    if dosage_raw:
-        dosage_raw = dosage_raw.strip()
-        dosage_dict = None
-        if dosage_raw.startswith("{") and dosage_raw.endswith("}"):
-            try:
-                dosage_dict = json.loads(dosage_raw)
-            except Exception:
-                pass
+        resolved_interactions = []
+        for item in interactions:
+            item_clean = item.strip()
+            if id_map and item_clean in id_map:
+                resolved_interactions.append(id_map[item_clean])
+            else:
+                resolved_interactions.append(item_clean)
         
-        if isinstance(dosage_dict, dict):
-            for group, dose in dosage_dict.items():
-                chunks.append({
-                    "text": f"{name} dosage for {group}: {dose}.",
-                    "type": "medication",
-                    "name": name,
-                    "group": group
-                })
-        else:
+        # Split resolved interactions into smaller batches of 50 to avoid massive chunks
+        batch_size = 50
+        for idx in range(0, len(resolved_interactions), batch_size):
+            batch = resolved_interactions[idx:idx + batch_size]
             chunks.append({
-                "text": f"{name} dosage details: {dosage_raw}",
+                "text": f"{name} interacts with {', '.join(batch)}.",
                 "type": "medication",
-                "name": name
+                "name": name,
+                "category": "interaction"
             })
-
-    contraindications = parse_list_field(get_val(row, ["contraindications", "contraindication", "warnings"]))
-    if contraindications:
-        chunks.append({
-            "text": f"{name} should not be used in {', '.join(contraindications)}.",
-            "type": "medication",
-            "name": name
-        })
 
     return chunks
 
@@ -211,17 +221,18 @@ def chunk_csv_rule(row):
 # --- Main Ingestion Function ---
 
 def ingest():
-    print("🧠 Loading embedding models (Dense & Sparse)...")
+    print("[Model] Loading embedding models (Dense & Sparse)...")
     dense_model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
     sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
-    print("📂 Scanning docs/ directory for JSON & CSV files...")
+    print("[Docs] Scanning docs/ directory for JSON & CSV files...")
     base_dir = os.path.dirname(os.path.abspath(__file__))
     docs_dir = os.path.join(base_dir, "docs")
     
+    id_map = build_drug_id_map(docs_dir)
     chunks = []
     if not os.path.exists(docs_dir):
-        print(f"❌ docs directory not found at {docs_dir}")
+        print(f"[Error] docs directory not found at {docs_dir}")
         return
 
     for filename in os.listdir(docs_dir):
@@ -231,7 +242,7 @@ def ingest():
         
         name_lower = filename.lower()
         if name_lower.endswith(".json"):
-            print(f"📄 Loading JSON file: {filename}")
+            print(f"[JSON] Loading JSON file: {filename}")
             try:
                 with open(filepath, encoding="utf-8") as f:
                     data = json.load(f)
@@ -247,19 +258,19 @@ def ingest():
                     for item in data:
                         chunks.extend(chunk_rule(item))
                 else:
-                    print(f"⚠️ Unknown JSON type for {filename}, skipping...")
+                    print(f"[Warning] Unknown JSON type for {filename}, skipping...")
             except Exception as e:
-                print(f"❌ Failed to parse JSON file {filename}: {e}")
+                print(f"[Error] Failed to parse JSON file {filename}: {e}")
 
         elif name_lower.endswith(".csv"):
-            print(f"📄 Loading CSV file: {filename}")
+            print(f"[CSV] Loading CSV file: {filename}")
             try:
                 with open(filepath, mode="r", encoding="utf-8-sig") as f:
                     reader = csv.DictReader(f)
                     
                     if "medication" in name_lower or "drug" in name_lower:
                         for row in reader:
-                            chunks.extend(chunk_csv_medication(row))
+                            chunks.extend(chunk_csv_medication(row, id_map))
                     elif "disease" in name_lower:
                         for row in reader:
                             chunks.extend(chunk_csv_disease(row))
@@ -267,13 +278,13 @@ def ingest():
                         for row in reader:
                             chunks.extend(chunk_csv_rule(row))
                     else:
-                        print(f"⚠️ Unknown CSV type for {filename}, skipping...")
+                        print(f"[Warning] Unknown CSV type for {filename}, skipping...")
             except Exception as e:
-                print(f"❌ Failed to parse CSV file {filename}: {e}")
+                print(f"[Error] Failed to parse CSV file {filename}: {e}")
 
-    print(f"✅ Total chunks: {len(chunks)}")
+    print(f"[Info] Total chunks: {len(chunks)}")
     if not chunks:
-        print("⚠️ No chunks found to ingest.")
+        print("[Warning] No chunks found to ingest.")
         return
 
     start = time.time()
@@ -282,7 +293,7 @@ def ingest():
         batch = chunks[i:i + batch_size]
         texts = [c["text"] for c in batch]
         
-        print(f"🧠 Encoding batch {i // batch_size + 1}/{(len(chunks) + batch_size - 1) // batch_size}...")
+        print(f"[Process] Encoding batch {i // batch_size + 1}/{(len(chunks) + batch_size - 1) // batch_size}...")
         dense_vectors = list(dense_model.embed(texts))
         sparse_vectors = list(sparse_model.embed(texts))
         
@@ -302,11 +313,11 @@ def ingest():
                 payload=chunk
             ))
             
-        print("📦 Uploading batch to Qdrant...")
+        print("[Qdrant] Uploading batch to Qdrant...")
         client.upsert(collection_name=COLLECTION_NAME, points=points)
 
-    print(f"⏱ Total embedding & ingestion time: {time.time() - start:.2f}s")
-    print("✅ Ingestion complete!")
+    print(f"[Timer] Total embedding & ingestion time: {time.time() - start:.2f}s")
+    print("[Success] Ingestion complete!")
 
 if __name__ == "__main__":
     create_collection()
