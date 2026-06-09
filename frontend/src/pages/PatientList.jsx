@@ -7,6 +7,14 @@ import { Input } from '../components/ui/Input';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 
+const formatDate = (dateString) => {
+  if (!dateString) return '-';
+  const parts = dateString.split('-');
+  if (parts.length !== 3) return dateString;
+  const [year, month, day] = parts;
+  return `${day}/${month}/${year}`;
+};
+
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -82,6 +90,7 @@ export default function PatientList() {
                   <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                     <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[100px]">ID</th>
                     <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Date of Birth</th>
                     <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Age/Gender</th>
                     <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Conditions</th>
                     <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Action</th>
@@ -97,6 +106,9 @@ export default function PatientList() {
                       <td className="p-4 align-middle font-mono font-medium">{patient.id}</td>
                       <td className="p-4 align-middle font-semibold">
                         {patient.first_name} {patient.last_name}
+                      </td>
+                      <td className="p-4 align-middle text-muted-foreground font-mono">
+                        {formatDate(patient.date_of_birth)}
                       </td>
                       <td className="p-4 align-middle text-muted-foreground">
                         {patient.age} y/o • {patient.gender}
