@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Plus, Loader2, User } from 'lucide-react';
+import { Search, Plus, Loader2, User, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import api from '../services/api';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -20,6 +20,7 @@ export default function PatientList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'ascending' });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -36,10 +37,48 @@ export default function PatientList() {
     fetchPatients();
   }, []);
 
+  const handleSort = (key) => {
+    let direction = 'ascending';
+    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIcon = (key) => {
+    if (sortConfig.key !== key) {
+      return <ArrowUpDown className="inline-block h-3.5 w-3.5 ml-1 text-muted-foreground/30" />;
+    }
+    return sortConfig.direction === 'ascending' ? (
+      <ArrowUp className="inline-block h-3.5 w-3.5 ml-1 text-primary" />
+    ) : (
+      <ArrowDown className="inline-block h-3.5 w-3.5 ml-1 text-primary" />
+    );
+  };
+
   const filteredPatients = patients.filter(patient => {
     const full = `${patient.first_name} ${patient.last_name}`.toLowerCase();
     const term = searchTerm.toLowerCase();
     return full.includes(term) || patient.id.toString().includes(term);
+  });
+
+  const sortedPatients = [...filteredPatients].sort((a, b) => {
+    let aValue = a[sortConfig.key];
+    let bValue = b[sortConfig.key];
+
+    // Handle case insensitivity for names
+    if (typeof aValue === 'string') {
+      aValue = aValue.toLowerCase();
+      bValue = bValue.toLowerCase();
+    }
+
+    if (aValue < bValue) {
+      return sortConfig.direction === 'ascending' ? -1 : 1;
+    }
+    if (aValue > bValue) {
+      return sortConfig.direction === 'ascending' ? 1 : -1;
+    }
+    return 0;
   });
 
   return (
@@ -78,7 +117,7 @@ export default function PatientList() {
             </div>
           ) : error ? (
             <div className="p-8 text-center text-destructive">{error}</div>
-          ) : filteredPatients.length === 0 ? (
+          ) : sortedPatients.length === 0 ? (
             <div className="p-12 text-center text-muted-foreground">
               <User className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
               <p>No patients found.</p>
@@ -88,16 +127,42 @@ export default function PatientList() {
               <table className="w-full caption-bottom text-sm">
                 <thead className="[&_tr]:border-b bg-muted/30">
                   <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[100px]">ID</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Date of Birth</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Age/Gender</th>
-                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Conditions</th>
-                    <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Action</th>
+                    <th 
+                      className="h-12 px-4 text-left align-middle font-medium text-muted-foreground w-[100px] cursor-pointer select-none hover:text-foreground"
+                      onClick={() => handleSort('id')}
+                    >
+                      ID {getSortIcon('id')}
+                    </th>
+                    <th 
+                      className="h-12 px-4 text-left align-middle font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground"
+                      onClick={() => handleSort('first_name')}
+                    >
+                      First Name {getSortIcon('first_name')}
+                    </th>
+                    <th 
+                      className="h-12 px-4 text-left align-middle font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground"
+                      onClick={() => handleSort('last_name')}
+                    >
+                      Last Name {getSortIcon('last_name')}
+                    </th>
+                    <th 
+                      className="h-12 px-4 text-left align-middle font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground"
+                      onClick={() => handleSort('date_of_birth')}
+                    >
+                      Date of Birth {getSortIcon('date_of_birth')}
+                    </th>
+                    <th 
+                      className="h-12 px-4 text-left align-middle font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground"
+                      onClick={() => handleSort('age')}
+                    >
+                      Age/Gender {getSortIcon('age')}
+                    </th>
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground select-none">Conditions</th>
+                    <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground select-none">Action</th>
                   </tr>
                 </thead>
                 <tbody className="[&_tr:last-child]:border-0 text-left">
-                  {filteredPatients.map(patient => (
+                  {sortedPatients.map(patient => (
                     <tr 
                       key={patient.id} 
                       className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted cursor-pointer"
@@ -105,7 +170,10 @@ export default function PatientList() {
                     >
                       <td className="p-4 align-middle font-mono font-medium">{patient.id}</td>
                       <td className="p-4 align-middle font-semibold">
-                        {patient.first_name} {patient.last_name}
+                        {patient.first_name}
+                      </td>
+                      <td className="p-4 align-middle font-semibold">
+                        {patient.last_name}
                       </td>
                       <td className="p-4 align-middle text-muted-foreground font-mono">
                         {formatDate(patient.date_of_birth)}
