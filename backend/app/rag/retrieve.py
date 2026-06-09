@@ -19,7 +19,7 @@ dense_model = TextEmbedding("sentence-transformers/all-MiniLM-L6-v2")
 sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
 
-def build_queries(symptoms, diagnosis, medications):
+def build_queries(symptoms, diagnosis, medications, patient_conditions=None, patient_meds=None):
     queries = []
 
     # Symptoms
@@ -40,11 +40,24 @@ def build_queries(symptoms, diagnosis, medications):
         queries.append(f"{med_name} interactions")
         queries.append(f"{med_name} contraindications")
 
+    # Patient's Medical History Conditions
+    if patient_conditions:
+        for cond in patient_conditions:
+            if cond:
+                queries.append(f"{cond} contraindications safety warnings")
+
+    # Patient's Current Medications
+    if patient_meds:
+        for med in patient_meds:
+            if med:
+                med_name = med.split()[0]
+                queries.append(f"{med_name} interactions contraindications")
+
     return queries
 
 
-def retrieve_chunks(symptoms, diagnosis, medications, top_k=15):
-    queries = build_queries(symptoms, diagnosis, medications)
+def retrieve_chunks(symptoms, diagnosis, medications, patient_conditions=None, patient_meds=None, top_k=15):
+    queries = build_queries(symptoms, diagnosis, medications, patient_conditions, patient_meds)
     
     if not queries:
         return []

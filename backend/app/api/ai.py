@@ -53,10 +53,15 @@ def analyze(request: AnalyzeRequest, db: Session = Depends(get_db)):
     if not patient:
         return {"error": "Patient not found"}
         
+    patient_conditions = [c.name for c in patient.conditions] if patient.conditions else []
+    patient_meds = [m.name for m in patient.medications] if patient.medications else []
+
     context = generate_context(
-        request.symptoms,
-        request.diagnosis,
-        request.proposed_medications
+        symptoms=request.symptoms,
+        diagnosis=request.diagnosis,
+        medications=request.proposed_medications,
+        patient_conditions=patient_conditions,
+        patient_meds=patient_meds
     )
     prompt = format_clinical_case(
         patient=patient,
@@ -110,10 +115,15 @@ def analyze_standalone(request: StandaloneAnalyzeRequest):
         medications=mock_medications,
     )
 
+    patient_conditions = [c.name for c in request.patient.conditions]
+    patient_meds = [m.name for m in request.patient.medications]
+
     context = generate_context(
-        request.symptoms,
-        request.diagnosis,
-        request.proposed_medications
+        symptoms=request.symptoms,
+        diagnosis=request.diagnosis,
+        medications=request.proposed_medications,
+        patient_conditions=patient_conditions,
+        patient_meds=patient_meds
     )
 
     prompt = format_clinical_case(
