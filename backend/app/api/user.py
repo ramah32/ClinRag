@@ -4,8 +4,14 @@ from sqlalchemy.orm import Session
 from app.db.deps import get_db
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate, UserResponse
+from app.api.auth import get_current_user
 
-router = APIRouter()
+def verify_admin(current_user: User = Depends(get_current_user)):
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Forbidden: Only administrators can access this resource")
+    return current_user
+
+router = APIRouter(dependencies=[Depends(verify_admin)])
 
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode('utf-8')).hexdigest()

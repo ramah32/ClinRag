@@ -13,6 +13,8 @@ router = APIRouter()
 
 @router.post("/patients/{patient_id}/conditions")
 def add_condition(patient_id: int, condition: ConditionCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["doctor", "admin"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Only doctors and administrators can add conditions")
     
     # Check patient exists
     patient = db.query(Patient).filter(Patient.id == patient_id).first()
@@ -37,7 +39,10 @@ def add_condition(patient_id: int, condition: ConditionCreate, db: Session = Dep
 
 
 @router.delete("/patients/{patient_id}/conditions/{condition_id}")
-def delete_condition(patient_id: int, condition_id: int, db: Session = Depends(get_db)):
+def delete_condition(patient_id: int, condition_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["doctor", "admin"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Only doctors and administrators can delete conditions")
+
     condition = db.query(Condition).filter(Condition.id == condition_id, Condition.patient_id == patient_id).first()
     if not condition:
         raise HTTPException(status_code=404, detail="Condition not found")

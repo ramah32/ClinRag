@@ -13,6 +13,8 @@ router = APIRouter()
 
 @router.post("/patients/{patient_id}/medications")
 def add_medication(patient_id: int, medication: MedicationCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["doctor", "admin"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Only doctors and administrators can add medications")
 
     # Check patient exists
     patient = db.query(Patient).filter(Patient.id == patient_id).first()
@@ -40,7 +42,10 @@ def add_medication(patient_id: int, medication: MedicationCreate, db: Session = 
 
 
 @router.delete("/patients/{patient_id}/medications/{med_id}")
-def delete_medication(patient_id: int, med_id: int, db: Session = Depends(get_db)):
+def delete_medication(patient_id: int, med_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["doctor", "admin"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Only doctors and administrators can delete medications")
+
     med = db.query(Medication).filter(Medication.id == med_id, Medication.patient_id == patient_id).first()
     if not med:
         raise HTTPException(status_code=404, detail="Medication not found")

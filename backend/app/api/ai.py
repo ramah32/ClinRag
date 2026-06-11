@@ -9,6 +9,9 @@ from app.services.formatter import format_clinical_case
 from app.services.patient_service import get_patient_by_id
 from app.db.deps import get_db
 from app.rag.rag import generate_context
+from app.api.auth import get_current_user
+from app.models.user import User
+
 
 
 router = APIRouter(prefix="/ai", tags=["AI"])
@@ -48,7 +51,10 @@ class StandaloneAnalyzeRequest(BaseModel):
 
 
 @router.post("/analyze")
-def analyze(request: AnalyzeRequest, db: Session = Depends(get_db)):
+def analyze(request: AnalyzeRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["doctor", "admin"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Only doctors and administrators can access decision support tools")
+
     patient = get_patient_by_id(db, request.patient_id)
     if not patient:
         return {"error": "Patient not found"}
@@ -88,7 +94,10 @@ def analyze(request: AnalyzeRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/analyze/standalone")
-def analyze_standalone(request: StandaloneAnalyzeRequest):
+def analyze_standalone(request: StandaloneAnalyzeRequest, current_user: User = Depends(get_current_user)):
+    if current_user.role not in ["doctor", "admin"]:
+        raise HTTPException(status_code=403, detail="Forbidden: Only doctors and administrators can access decision support tools")
+
     # Map request models to a mock object structure expected by format_clinical_case
     mock_conditions = []
     for c in request.patient.conditions:
